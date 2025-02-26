@@ -1,25 +1,31 @@
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
-import ExploreContainer from '../components/ExploreContainer';
-import './Home.css';
+import { IonButton, IonSpinner } from "@ionic/react";
+import { useFoodLogger } from "../useFoodLogger";
+import { useRecorder } from "../useRecorder";
+import { Messages } from "../components/Messages";
+import "./Home.css";
 
-const Home: React.FC = () => {
-  return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>Blank</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent fullscreen>
-        <IonHeader collapse="condense">
-          <IonToolbar>
-            <IonTitle size="large">Blank</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-        <ExploreContainer />
-      </IonContent>
-    </IonPage>
-  );
+export const Home: React.FC = () => {
+    const rec = useRecorder();
+    const logger = useFoodLogger();
+
+    return (
+        <div id="container">
+            <h1>AI-Powered Food Logger</h1>
+            <Messages data={logger.messages} />
+            {logger.isLoading ? (
+                <IonSpinner name="dots" />
+            ) : (
+                <IonButton
+                    onClick={() => {
+                        if (logger.isLoading) return;
+                        if (rec.isRecording) return rec.stopRecording();
+                        rec.speechToText(logger.ask);
+                    }}
+                >
+                    {rec.isRecording && <IonSpinner name="bubbles" />}
+                    {rec.isRecording ? "Stop" : "Odpowiedz"}
+                </IonButton>
+            )}
+        </div>
+    );
 };
-
-export default Home;
