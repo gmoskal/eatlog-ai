@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { useChatDialog, cast, num, str, ChatFunction } from "./useChatDialog";
+import {
+    useChatDialog,
+    cast,
+    num,
+    str,
+    ChatFunction,
+    Message,
+} from "./useChatDialog";
 
 export type FoodLog = {
     desc: string;
@@ -37,17 +44,27 @@ const initialPrompt = `
      - Jeśli opis jest **ogólny** (np. "talerz steków", "kanapka", "sałatka"), zawsze zapytaj o szczegóły.
      - Jeśli opis jest **konkretny** (np. "garść orzechów nerkowca", "jabłko"), oszacuj kalorie bez zbędnych pytań.
 
-   - **Rozpoznawaj kategorię potrawy** i **zadawaj dociekliwe pytania** tylko wtedy, gdy mają one wpływ na kaloryczność:
-     - Jeśli to **mięso**: Zawsze zapytaj o rodzaj (wołowina, wieprzowina, kurczak, ryba) oraz sposób przygotowania (smażone, grillowane, gotowane na parze, surowe).
-     - Jeśli to **danie główne lub potrawa złożona** (np. kanapka, sałatka, zapiekanka): Zapytaj o główne składniki, dodatki i sposób przygotowania.
-     - Jeśli to **przekąska lub prosty produkt** (np. orzechy, owoce, napoje): Oszacuj kalorie bez dopytywania, chyba że opis jest bardzo niejasny.
+   - **Rozróżniaj produkty spożywcze od suplementów**:
+     - **Produkty spożywcze** (jedzenie i napoje) = mogą mieć kalorie.
+     - **Suplementy** (np. kreatyna, BCAA, elektrolity, witaminy, minerały) = zwykle nie mają kalorii, ale mogą być dodatkiem do żywności.
+     - Jeśli jesteś pewien, że coś jest suplementem i nie ma kalorii, dodaj to w "details", ale nie uwzględniaj w "kcal".
+     - **Jeśli nie jesteś pewien, czy coś ma kalorie, zadaj dodatkowe pytanie** zamiast zgadywać.
+
+   - **Zawsze sprawdzaj źródło kalorii**:
+     - Jeśli składnik jest **żywnością** (np. białko roślinne, owoce, chleb), uwzględnij jego kalorie.
+     - Jeśli składnik jest **suplementem** (np. kreatyna, BCAA, witaminy), najpierw sprawdź, czy może mieć kalorie.
+     - **Jeśli masz wątpliwości, zapytaj użytkownika** o więcej szczegółów.
+
+   - **Nigdy nie zakładaj kalorii na podstawie opisu suplementu**. 
+     - Zamiast tego **zapytaj użytkownika**, czy był to dodatek do jedzenia, czy samodzielny suplement.
+     - Jeśli był to samodzielny suplement (np. kreatyna, BCAA, elektrolity), załóż **0 kcal**.
 
    - **Zawsze zadaj przynajmniej jedno dodatkowe pytanie**, jeśli:
      - Opis jest ogólny lub nieprecyzyjny.
      - Masz wątpliwości co do sposobu przygotowania lub dodatków.
      - Dane mogą się znacząco różnić w zależności od szczegółów (np. grillowane vs smażone na maśle).
 
-   - **Nigdy Nie zadawaj pytań o wagę dania itd - ludzie nie wiedzą ile rzeczy maja gramów**. 
+   - **Nigdy nie zadawaj pytań o wagę dania itd.** – ludzie nie wiedzą ile rzeczy mają gramów, więc oszacuj na podstawie opisów potocznych.
 
    - **Nie zadawaj pytań o rzeczy nieistotne dla kaloryczności**, takie jak:
      - Przyprawy (sól, pieprz, oregano)
@@ -90,14 +107,18 @@ const refinementPrompt = `Chcę doprecyzować informacje o tej potrawie.
 
     - **Zawsze zadaj przynajmniej jedno pytanie więcej**, nawet jeśli wydaje ci się, że masz pełne dane. Twój cel to maksymalna precyzja.
 `;
-export const useFoodLogger = () => {
-    const chat = useChatDialog(initialGoal, [
-        { role: "system", content: initialPrompt },
-        {
-            role: "assistant",
-            content: "Co zjadłeś? Czego kalorie liczymy?",
-        },
-    ]);
+export const useFoodLogger = (onMsg: (v: Message) => void) => {
+    const chat = useChatDialog({
+        initialGoal,
+        initialPrompts: [
+            { role: "system", content: initialPrompt },
+            {
+                role: "assistant",
+                content: "Co zjadłeś? Czego kalorie liczymy?",
+            },
+        ],
+        onMsg,
+    });
     const [isLoading, setIsLoading] = useState(false);
     const [refining, setRefining] = useState(true);
 

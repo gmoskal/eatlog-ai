@@ -75,6 +75,13 @@ export const useRecorder = () => {
     const speechToText = async (cb: (text: string) => void) =>
         startRecording((blob) => handleSendToOpenAI(blob, cb));
 
+    const textToSpeech = (text: string) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "pl-PL";
+        utterance.rate = 1.3;
+        window.speechSynthesis.speak(utterance);
+    };
+
     return {
         isRecording,
         audioBlob,
@@ -82,5 +89,6 @@ export const useRecorder = () => {
         startRecording,
         stopRecording,
         speechToText,
+        textToSpeech,
     };
 };

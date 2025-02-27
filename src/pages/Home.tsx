@@ -6,7 +6,9 @@ import "./Home.css";
 
 export const Home: React.FC = () => {
     const rec = useRecorder();
-    const logger = useFoodLogger();
+    const logger = useFoodLogger((msg) =>
+        msg.role === "assistant" ? rec.textToSpeech(msg.content) : null
+    );
 
     return (
         <div id="container">

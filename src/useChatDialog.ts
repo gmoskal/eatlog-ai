@@ -50,16 +50,20 @@ const fetchCompletions = async (body: string) => {
     }
 };
 
-export const useChatDialog = (
-    initialGoal: ChatFunction,
-    initialPrompts: Array<Message>
-) => {
+export const useChatDialog = (p: {
+    initialGoal: ChatFunction;
+    initialPrompts: Array<Message>;
+    onMsg: (msg: Message) => void;
+}) => {
     const [messages, setMessages] = useState<Message[]>([
-        { role: "goal", content: initialGoal },
-        ...initialPrompts,
+        { role: "goal", content: p.initialGoal },
+        ...p.initialPrompts,
     ]);
 
-    const addMsg = (msg: Message) => setMessages((ms) => [...ms, msg]);
+    const addMsg = (msg: Message) => {
+        p.onMsg(msg);
+        setMessages((ms) => [...ms, msg]);
+    };
 
     const setGoal = <T>(content: ChatFunction<T>) =>
         addMsg({ role: "goal", content });
