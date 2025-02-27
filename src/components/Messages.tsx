@@ -1,4 +1,5 @@
 import { Message } from "../useChatDialog";
+import { FoodLog } from "../useFoodLogger";
 
 export const Messages = (p: { data: Array<Message> }) => (
     <div style={{ marginTop: 20, fontSize: "22px", lineHeight: "25px" }}>
@@ -7,40 +8,28 @@ export const Messages = (p: { data: Array<Message> }) => (
         ))}
     </div>
 );
-const Msg = (p: Message) => {
+const Msg = (p: Message<FoodLog>) => {
     if (p.role === "goal" || p.role === "system") return null;
-    // if (p.role === "system")
-    //     return (
-    //         <div
-    //             style={{
-    //                 textAlign: "left",
-    //                 marginBottom: 10,
-    //                 color: "grey",
-    //             }}
-    //         >
-    //             <strong>{p.role}:</strong>
-    //             <pre
-    //                 style={{
-    //                     color: p.role === "goal" ? "lightblue" : "lightcyan",
-    //                 }}
-    //             >
-    //                 {typeof p.content === "string"
-    //                     ? p.content
-    //                     : JSON.stringify(p.content, null, 2)}
-    //             </pre>
-    //         </div>
-    //     );
+
     if (p.role === "resolved")
         return (
             <div
                 style={{
                     textAlign: "left",
                     marginBottom: 10,
-                    color: "yellow",
+                    color: "white",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "22px",
+                    justifyContent: "center",
                 }}
             >
-                <strong>{p.role}:</strong>
-                <pre>{JSON.stringify(p.content, null, 2)}</pre>
+                <h2 style={{ fontSize: 80 }}>{p.content.emoji}</h2>
+                <h2 style={{ fontSize: 40, fontWeight: "bold" }}>
+                    {p.content.kcal} kcal
+                </h2>
+
+                {/* <pre>{JSON.stringify(p.content.emoji, null, 2)}</pre> */}
             </div>
         );
 

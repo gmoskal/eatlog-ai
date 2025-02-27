@@ -22,12 +22,12 @@ export type ChatFunction<T = any> = {
     };
 };
 
-type Goal = { role: "goal"; content: ChatFunction };
+type Goal<T = any> = { role: "goal"; content: ChatFunction<T> };
 
-export type Message =
+export type Message<T = any> =
     | { role: "user" | "assistant" | "system"; content: string }
-    | Goal
-    | { role: "resolved"; content: Record<string, unknown> };
+    | Goal<T>
+    | { role: "resolved"; content: T };
 
 const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
 const fetchCompletions = async (body: string) => {
@@ -50,25 +50,27 @@ const fetchCompletions = async (body: string) => {
     }
 };
 
-export const useChatDialog = (p: {
-    initialGoal: ChatFunction;
-    initialPrompts: Array<Message>;
-    onMsg: (msg: Message) => void;
+export const useChatDialog = <T>(p: {
+    initialGoal: ChatFunction<T>;
+    initialPrompts: Array<Message<T>>;
+    onMsg: (msg: Message<T>) => void;
 }) => {
-    const [messages, setMessages] = useState<Message[]>([
+    const [messages, setMessages] = useState<Message<T>[]>([
         { role: "goal", content: p.initialGoal },
         ...p.initialPrompts,
     ]);
 
-    const addMsg = (msg: Message) => {
+    const addMsg = (msg: Message<T>) => {
         p.onMsg(msg);
         setMessages((ms) => [...ms, msg]);
     };
 
-    const setGoal = <T>(content: ChatFunction<T>) =>
-        addMsg({ role: "goal", content });
+    const setGoal = <T>(content: ChatFunction<T>) => {
+        const msg: Goal<T> = { role: "goal", content };
+        addMsg(msg as any);
+    };
 
-    const getGoal = (): Goal["content"] => {
+    const getGoal = (): Goal<T>["content"] => {
         const g = messages.reduce(
             (acc, m) => (m?.role === "goal" ? m : acc),
             null as Goal | null
@@ -77,14 +79,14 @@ export const useChatDialog = (p: {
         return g.content;
     };
 
-    const ask = async (m: Message) => {
+    const ask = async (m: Message<T>) => {
         addMsg(m);
         const goal = getGoal();
         const ms = messages.filter(
             (m) => m.role !== "goal" && m.role !== "resolved"
         );
         const body = JSON.stringify({
-            model: "gpt-4-0613",
+            model: "gpt-4o-mini",
             messages: [...ms, m],
             functions: [goal],
             function_call: "auto",
@@ -98,6 +100,7 @@ export const useChatDialog = (p: {
         if (message?.function_call?.name === goal.name) {
             try {
                 const content = JSON.parse(message.function_call.arguments);
+                if (content.kca) content.emoji = content.emoji[0];
                 addMsg({ role: "resolved", content });
             } catch (error) {
                 console.error("JSON parsing error:", error);
