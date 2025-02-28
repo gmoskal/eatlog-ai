@@ -8,6 +8,7 @@ export const Messages = (p: { data: Array<Message> }) => (
         ))}
     </div>
 );
+
 const Msg = (p: Message<FoodLog>) => {
     if (p.role === "goal" || p.role === "system") return null;
 
@@ -28,8 +29,6 @@ const Msg = (p: Message<FoodLog>) => {
                 <h2 style={{ fontSize: 40, fontWeight: "bold" }}>
                     {p.content.kcal} kcal
                 </h2>
-
-                {/* <pre>{JSON.stringify(p.content.emoji, null, 2)}</pre> */}
             </div>
         );
 

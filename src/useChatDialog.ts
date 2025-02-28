@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
+import { Creatable } from "./useFoodLogger";
 
 export type FieldSchema = { type: "string" | "number"; description: string };
 type Casted<T, T2> = { [K in keyof T]: T2 };
@@ -53,6 +54,7 @@ const fetchCompletions = async (body: string) => {
 export const useChatDialog = <T>(p: {
     initialGoal: ChatFunction<T>;
     initialPrompts: Array<Message<T>>;
+    onResolved: (msg: Creatable<T>) => void;
     onMsg: (msg: Message<T>) => void;
 }) => {
     const [messages, setMessages] = useState<Message<T>[]>([
@@ -86,7 +88,7 @@ export const useChatDialog = <T>(p: {
             (m) => m.role !== "goal" && m.role !== "resolved"
         );
         const body = JSON.stringify({
-            model: "gpt-4o-mini",
+            model: "gpt-4o",
             messages: [...ms, m],
             functions: [goal],
             function_call: "auto",
@@ -102,6 +104,12 @@ export const useChatDialog = <T>(p: {
                 const content = JSON.parse(message.function_call.arguments);
                 if (content.kca) content.emoji = content.emoji[0];
                 addMsg({ role: "resolved", content });
+                p.onResolved({
+                    ...content,
+                    id: new Date().getTime() + "",
+                    createdAt: Date.now(),
+                });
+                console.log("Resolved:", content);
             } catch (error) {
                 console.error("JSON parsing error:", error);
             }

@@ -35,6 +35,7 @@ export const useRecorder = () => {
     const [audioURL, setAudioURL] = useState<string>("");
     const audioChunksRef = useRef<Blob[]>([]);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioStreamRef = useRef<MediaStream | null>(null);
 
     const startRecording = async (onFinish?: (b: Blob) => Promise<void>) => {
         try {
@@ -43,6 +44,8 @@ export const useRecorder = () => {
             const stream = await navigator.mediaDevices.getUserMedia({
                 audio: true,
             });
+            audioStreamRef.current = stream;
+
             const mediaRecorder = new MediaRecorder(stream);
             mediaRecorderRef.current = mediaRecorder;
 
@@ -58,6 +61,11 @@ export const useRecorder = () => {
                 setAudioBlob(blob);
                 setAudioURL(URL.createObjectURL(blob));
                 onFinish?.(blob);
+
+                audioStreamRef.current
+                    ?.getTracks()
+                    .forEach((track) => track.stop());
+                audioStreamRef.current = null;
             };
 
             mediaRecorder.start();
