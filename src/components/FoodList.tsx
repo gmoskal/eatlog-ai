@@ -8,7 +8,6 @@ export const FoodList = (p: {
     setData: (v: Array<ExtFoodLog>) => void;
 }) => {
     const d = p.data || [];
-    console.log("~~~~ d", d);
     const [foodData, setFoodData] = useState<Array<ExtFoodLog>>(d);
     const total = foodData.reduce((acc, l) => acc + l.kcal, 0);
     useEffect(() => {

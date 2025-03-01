@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { IonButton, IonSpinner, IonToast } from "@ionic/react";
 import { ExtFoodLog, FoodLog, useFoodLogger } from "../useFoodLogger";
-import { useRecorder } from "../useRecorder";
+import { useRecorderDesktop } from "../useRecorder";
 import { Messages } from "../components/Messages";
 import { Drawer, UseDrawerCmds } from "./Drawer";
 import { useModel } from "../model";
@@ -10,7 +10,7 @@ import { Message } from "../useChatDialog";
 
 export const FoodDialog = (_: { onClose: () => void }) => {
     const model = useModel();
-    const rec = useRecorder();
+    const rec = useRecorderDesktop();
     const [foodToast, setFoodToast] = useState<string>("");
 
     const onMsg = (msg: Message<FoodLog>) => {

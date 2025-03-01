@@ -30,3 +30,5 @@ yarn-error.log*
 # Optional eslint cache
 .eslintcache
 .env
+.firebase/hosting.*.cache
+.firebase/hosting.ZGlzdA.cache

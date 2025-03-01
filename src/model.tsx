@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     createContext,
     useContext,
@@ -6,47 +5,30 @@ import {
     useState,
     useEffect,
 } from "react";
-import { ExtFoodLog, FoodLog } from "./useFoodLogger";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { ExtFoodLog } from "./useFoodLogger";
+import { onAuthStateChanged, User as FBUser } from "firebase/auth";
 import { auth, firestore } from "./firebase";
 import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
+export type Async<T> =
+    | { type: "fetched"; value: T }
+    | { type: "not-fetched" | "fetching" }
+    | { type: "error"; value: string };
+export type User = { email: string; uid: string };
+
+export type DayLogs = { logs: Array<ExtFoodLog> };
 
 export type Model = {
-    entriesMap: Record<string, { logs: Array<ExtFoodLog> }>;
+    entriesMapLoader: Async<true>;
+    entriesMap: Record<string, DayLogs>;
     logs: Array<ExtFoodLog>;
     selectedDate: string;
     selectDate: (v: Date) => void;
     addLog: (v: ExtFoodLog) => void;
     setLogs: (v: Array<ExtFoodLog>) => void;
-    user: { email: string; uid: string } | null;
+    user: Async<User>;
 };
 
 const modelContext = createContext<Model | null>(null);
-
-const initialFood: Array<ExtFoodLog> = [
-    {
-        desc: "jajecznica z czterech jajek i kromka chleba z masłem",
-        name: "jajecznica z chlebem",
-        adjustment_reason: "standardowy posiłek",
-        amount: "porcja",
-        details: "4 jajka, kromka chleba, masło",
-        emoji: "🍳🍞",
-        kcal: 500,
-        id: "1",
-        createdAt: new Date("2025-02-28").getTime(),
-    },
-    {
-        name: "kanapka z serem",
-        desc: "kanapka z serem i z pomidorem",
-        adjustment_reason: "kanapka",
-        amount: "1 sztuka",
-        details: "",
-        emoji: "🥪🧀",
-        kcal: 250,
-        id: "5",
-        createdAt: new Date("2025-02-28").getTime(),
-    },
-];
 
 export const useModel = () => {
     const context = useContext(modelContext);
@@ -76,7 +58,6 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         }));
     };
     const addLog = (fl: ExtFoodLog) => {
-        console.log("adding:", fl.name, modelData.user);
         setModelData((v) => ({
             ...v,
             entriesMap: {
@@ -90,7 +71,6 @@ export const ModelProvider = (p: { children: ReactNode }) => {
 
     const selectDate = (date: Date) => {
         const selectedDate = formatDate(date);
-        console.log("selectDate:", selectedDate);
         setModelData((v) => ({
             ...v,
             entriesMap: {
@@ -107,11 +87,11 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             const newState =
                 typeof update === "function" ? update(prev) : update;
             setTimeout(async () => {
-                if (!newState?.user?.uid) return;
+                if (newState.user.type !== "fetched") return;
                 const entryDocRef = doc(
                     firestore,
                     "users",
-                    newState.user.uid,
+                    newState.user.value.uid,
                     "entries",
                     newState.selectedDate
                 );
@@ -120,7 +100,6 @@ export const ModelProvider = (p: { children: ReactNode }) => {
                     newState.entriesMap[newState.selectedDate],
                     { merge: true }
                 );
-                console.log("saving doc done", entryDocRef);
             }, 0);
             return newState;
         });
@@ -128,59 +107,60 @@ export const ModelProvider = (p: { children: ReactNode }) => {
     const selectedDate = formatDate(new Date());
 
     const [modelData, _setModelData] = useState<Model>({
-        entriesMap: { [selectedDate]: { logs: initialFood } },
+        entriesMap: {},
+        entriesMapLoader: { type: "not-fetched" },
         selectedDate,
         selectDate,
         addLog,
         logs: [],
         setLogs,
-        user: null,
+        user: { type: "fetching" },
     });
+
     useEffect(() => {
-        onAuthStateChanged(auth, (user: User | null) => {
-            if (!user && modelData.user !== null) {
-                console.log("!!!! logout");
-                _setModelData((v) => ({ ...v, user: null }));
+        onAuthStateChanged(auth, (fbUser: FBUser | null) => {
+            if (!fbUser && modelData.user.type === "fetched") {
+                _setModelData((v) => ({ ...v, user: { type: "not-fetched" } }));
+                return;
             }
 
-            if (user && !modelData.user) {
-                const u = { uid: user.uid, email: user.email || "" };
-                console.log("%%%% login", u);
+            if (fbUser && modelData.user.type !== "fetched") {
                 _setModelData({
                     ...modelData,
-                    user: u,
+                    user: {
+                        type: "fetched",
+                        value: {
+                            uid: fbUser.uid,
+                            email: fbUser.email || "",
+                        },
+                    },
                 });
             }
         });
     }, []);
 
     useEffect(() => {
-        if (!modelData.user?.uid) return;
+        setModelData((m) => ({ ...m, entriesMapLoader: { type: "fetching" } }));
+        if (modelData.user.type !== "fetched") return;
         const entriesCollectionRef = collection(
             firestore,
             "users",
-            modelData.user.uid,
+            modelData.user.value.uid,
             "entries"
         );
 
         const unsubscribe = onSnapshot(entriesCollectionRef, (snapshot) => {
-            const newEntriesMap: Model["entriesMap"] = {
-                ...modelData.entriesMap,
-            };
-            snapshot.forEach((doc) => {
-                newEntriesMap[doc.id] = doc.data() as {
-                    logs: Array<ExtFoodLog>;
-                };
-            });
-            console.log("@@@@ newEntriesMap", newEntriesMap);
+            const entriesMap: Model["entriesMap"] = { ...modelData.entriesMap };
+            snapshot.forEach((d) => (entriesMap[d.id] = d.data() as DayLogs));
             _setModelData((prev) => ({
                 ...prev,
-                entriesMap: newEntriesMap,
+                entriesMap,
+                entriesMapLoader: { type: "fetched", value: true },
             }));
         });
 
         return () => unsubscribe();
-    }, [modelData.user?.uid]); // zależność tylko od uid
+    }, [modelData.user.type]);
 
     return (
         <modelContext.Provider value={{ ...modelData, logs: getLogs() }}>
@@ -188,3 +168,4 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         </modelContext.Provider>
     );
 };
+export const version = "0.0.8";
