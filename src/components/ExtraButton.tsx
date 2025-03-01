@@ -21,8 +21,7 @@ export const ExtraButton = (p: {
             borderRadius: 22,
             border: "none",
             width: "100%",
-            padding: 10,
-            marginBottom: 22,
+            padding: 0,
             cursor: "pointer",
             marginTop: 0,
         }}
@@ -37,25 +36,7 @@ export const ExtraButton = (p: {
                 alignItems: "center",
             }}
         >
-            {p.icon ? (
-                <>
-                    <div
-                        style={{
-                            background: "rgba(160,160,160,0.1)",
-                            borderRadius: "50%",
-                            padding: 10,
-                            fontSize: 32,
-                            width: 50,
-                            height: 50,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}
-                    >
-                        {p.icon}
-                    </div>{" "}
-                </>
-            ) : null}
+            {p.icon ? <></> : null}
             <div
                 style={{
                     flex: 1,

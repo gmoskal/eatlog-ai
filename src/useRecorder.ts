@@ -161,15 +161,10 @@ export const useRecorder = () => {
     };
 
     const stopRecording = async () => {
-        if (processorRef.current) {
-            processorRef.current.disconnect();
-        }
-        if (sourceRef.current) {
-            sourceRef.current.disconnect();
-        }
-        if (mediaStreamRef.current) {
+        if (processorRef.current) processorRef.current.disconnect();
+        if (sourceRef.current) sourceRef.current.disconnect();
+        if (mediaStreamRef.current)
             mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-        }
 
         // Dodajemy krótkie opóźnienie, aby upewnić się, że ostatnie próbki zostaną zebrane
         await new Promise((resolve) => setTimeout(resolve, 100));

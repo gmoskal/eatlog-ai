@@ -166,3 +166,132 @@ p {
   font-weight: 600;
   color: #aaa
 }
+
+.my-toast {
+  --background: #222;
+  --color: #ffffff;
+  --border-radius: 10px;
+  --padding: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mic-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Główny przycisk */
+.mic-container .circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  /* Bazowy szary gradient */
+  background: linear-gradient(135deg, #333, #222);
+  position: relative;
+  cursor: pointer;
+  opacity: 0.9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Tworzy nowy stacking context */
+  z-index: 1;
+  box-shadow: 0 6px 10px 0 rgba(0, 0, 0, 0.1),
+    0 1px 18px 0 rgba(0, 0, 0, 0.12),
+    0 3px 5px -1px rgba(0, 0, 0, 0.14);
+  transition: all 0.5s ease-in-out;
+}
+
+.circle:hover {
+  opacity: 1;
+}
+
+/* Pseudo-element ::after – kolorowy gradient (crossfade) pod zawartością */
+.mic-container .circle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e38c47 0%, #ee2c39 25%, #dc217f 100%);
+  opacity: 0;
+  transition: opacity 400ms ease-in-out;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Pseudo-element ::before – efekt pulsowania (bounce), zawsze pod zawartością */
+.mic-container .circle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Ikonka mikrofonu – zawsze na wierzchu */
+.mic-container .circle>ion-icon {
+  position: relative;
+  z-index: 2;
+  color: #b2b1b1;
+  font-size: 40px;
+  transition: color 0.9s;
+}
+
+/* Stan aktywny – po kliknięciu */
+.mic-container .circle.active::after {
+  opacity: 1;
+}
+
+.mic-container .circle.active::before {
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 1;
+  animation: bounce 1.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.mic-container .circle.active>ion-icon {
+  color: #ffffff;
+}
+
+/* Animacja bounce – smooth */
+@keyframes bounce {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+
+
+.assistant,
+.user {
+  border-radius: 16px;
+  padding: 10px 16px;
+  max-width: 85%;
+  font-weight: 500;
+}
+
+.user {
+  background: #fafafa;
+  color: #000;
+  align-self: flex-end;
+}
+
+.assistant {
+  background: #444;
+  color: #fafafa;
+  align-self: flex-start;
+
+}

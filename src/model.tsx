@@ -63,7 +63,7 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             entriesMap: {
                 ...v.entriesMap,
                 [v.selectedDate]: {
-                    logs: [...(v.entriesMap[v.selectedDate]?.logs || []), fl],
+                    logs: [fl, ...(v.entriesMap[v.selectedDate]?.logs || [])],
                 },
             },
         }));
@@ -168,4 +168,4 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         </modelContext.Provider>
     );
 };
-export const version = "0.0.8";
+export const version = "0.0.10 beta";

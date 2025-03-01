@@ -6,10 +6,9 @@ export const FoodLogCard = ({ data }: { data: FoodLog }) => {
     return (
         <div
             style={{
-                borderRadius: 22,
                 border: "none",
-                padding: 10,
                 width: "100%",
+
                 // boxShadow: "0 4px 15px rgba(0, 0, 0, 0.3)",
             }}
             onClick={() => setFull(!full)}
@@ -29,9 +28,9 @@ export const FoodLogCard = ({ data }: { data: FoodLog }) => {
                         // background: "rgba(60,60,60,0.3)",
                         borderRadius: "50%",
                         padding: 10,
-                        fontSize: 42,
-                        width: 60,
-                        height: 60,
+                        fontSize: 36,
+                        width: 50,
+                        height: 50,
                         overflow: "hidden",
                         textAlign: "center",
                     }}
@@ -71,9 +70,9 @@ export const FoodLogCard = ({ data }: { data: FoodLog }) => {
                     <span style={{ color: "#eee" }}>{data.kcal}</span>
                     <span
                         style={{
-                            opacity: 0.6,
+                            opacity: 0.4,
                             fontSize: "12px",
-                            fontWeight: 400,
+                            fontWeight: 800,
                         }}
                     >
                         {" kcal"}

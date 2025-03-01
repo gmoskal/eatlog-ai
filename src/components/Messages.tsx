@@ -2,7 +2,16 @@ import { Message } from "../useChatDialog";
 import { FoodLog } from "../useFoodLogger";
 
 export const Messages = (p: { data: Array<Message> }) => (
-    <div style={{ marginTop: 20, fontSize: "22px", lineHeight: "25px" }}>
+    <div
+        style={{
+            fontSize: "17x",
+            lineHeight: "22px",
+            display: "flex",
+            flexDirection: "column",
+            gap: 16,
+            flex: 1,
+        }}
+    >
         {p.data.map((msg, index) => (
             <Msg {...msg} key={index} />
         ))}
@@ -17,7 +26,6 @@ const Msg = (p: Message<FoodLog>) => {
             <div
                 style={{
                     textAlign: "left",
-                    marginBottom: 10,
                     color: "white",
                     display: "flex",
                     alignItems: "center",
@@ -32,15 +40,5 @@ const Msg = (p: Message<FoodLog>) => {
             </div>
         );
 
-    return (
-        <div
-            style={{
-                textAlign: p.role === "user" ? "right" : "left",
-                marginBottom: 20,
-                color: p.role === "user" ? "lightblue" : "white",
-            }}
-        >
-            {p.content}
-        </div>
-    );
+    return <div className={p.role}>{p.content}</div>;
 };

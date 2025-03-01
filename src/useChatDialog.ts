@@ -57,10 +57,11 @@ export const useChatDialog = <T>(p: {
     onResolved: (msg: Creatable<T>) => void;
     onMsg: (msg: Message<T>) => void;
 }) => {
-    const [messages, setMessages] = useState<Message<T>[]>([
+    const initialMessages: Array<Message<T>> = [
         { role: "goal", content: p.initialGoal },
         ...p.initialPrompts,
-    ]);
+    ];
+    const [messages, setMessages] = useState<Message<T>[]>(initialMessages);
 
     const addMsg = (msg: Message<T>) => {
         p.onMsg(msg);
@@ -117,6 +118,7 @@ export const useChatDialog = <T>(p: {
             addMsg({ role: "assistant", content: message.content });
         }
     };
+    const reset = () => setMessages(initialMessages);
 
-    return { messages, ask, setGoal, addMsg };
+    return { messages, ask, setGoal, addMsg, reset };
 };

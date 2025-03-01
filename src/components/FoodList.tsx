@@ -6,6 +6,7 @@ import { IonReorderGroup, IonReorder, IonItem } from "@ionic/react";
 export const FoodList = (p: {
     data: Array<ExtFoodLog>;
     setData: (v: Array<ExtFoodLog>) => void;
+    collapsedPx?: string;
 }) => {
     const d = p.data || [];
     const [foodData, setFoodData] = useState<Array<ExtFoodLog>>(d);
@@ -26,7 +27,15 @@ export const FoodList = (p: {
     };
 
     return (
-        <div style={{ width: "100%", maxHeight: "70vh", overflow: "scroll" }}>
+        <div
+            style={{
+                width: "100%",
+                maxHeight: p.collapsedPx || "700px",
+                transition: "all 0.3s ease-in-out",
+                overflow: "scroll",
+                padding: "20px 10px",
+            }}
+        >
             <IonReorderGroup
                 disabled={false}
                 onIonItemReorder={handleReorder}
@@ -37,7 +46,7 @@ export const FoodList = (p: {
                 }}
             >
                 {foodData.length ? (
-                    foodData.map((e, i) => (
+                    foodData.map((e) => (
                         <IonItem
                             key={e.id}
                             lines="none"
@@ -49,13 +58,16 @@ export const FoodList = (p: {
                                 margin: 0,
                                 padding: 0,
                                 position: "relative",
-                                borderTopLeftRadius: i === 0 ? "30px" : 0,
-                                borderTopRightRadius: i === 0 ? "30px" : 0,
-                                borderBottomLeftRadius:
-                                    i === foodData.length - 1 ? "30px" : 0,
-                                borderBottomRightRadius:
-                                    i === foodData.length - 1 ? "30px" : 0,
+                                // borderTopLeftRadius: i === 0 ? "30px" : 0,
+                                // borderTopRightRadius: i === 0 ? "30px" : 0,
+                                // borderBottomLeftRadius:
+                                //     i === foodData.length - 1 ? "30px" : 0,
+                                // borderBottomRightRadius:
+                                //     i === foodData.length - 1 ? "30px" : 0,
                                 transition: "all 0.2s linear",
+                                background: "#333",
+                                boxShadow: "none",
+                                border: "none",
                             }}
                         >
                             <FoodLogCard data={e} />
@@ -66,7 +78,7 @@ export const FoodList = (p: {
                                     top: 0,
                                     left: 0,
                                     width: 60,
-                                    height: 60,
+                                    height: 45,
                                     opacity: 0,
                                 }}
                             />
@@ -90,13 +102,15 @@ const Sum = (p: { total: number }) => (
             justifySelf: "end",
             alignSelf: "flex-end",
             width: 220,
+            marginTop: -10,
+            paddingRight: 10,
         }}
     >
         <svg
             width="200"
             height="20"
             xmlns="http://www.w3.org/2000/svg"
-            style={{ opacity: 0.2 }}
+            style={{ opacity: 0.1 }}
         >
             <path
                 d="M0 10 C 50 12, 100 8, 150 12 S 200 8, 200 10"
@@ -109,15 +123,16 @@ const Sum = (p: { total: number }) => (
         </svg>
         <div
             style={{
-                fontSize: 22,
+                fontSize: 16,
                 padding: 0,
                 margin: 0,
-                fontWeight: 700,
+                fontWeight: 900,
                 alignSelf: "end",
+                marginTop: 8,
             }}
         >
             <span style={{ color: "#eee" }}>{p.total}</span>
-            <span style={{ opacity: 0.3, fontSize: "14px" }}>
+            <span style={{ opacity: 0.4, fontSize: "12px" }}>
                 {" kcal"}
             </span>{" "}
         </div>

@@ -7,6 +7,8 @@ import { Drawer, UseDrawerCmds } from "./Drawer";
 import { useModel } from "../model";
 import { useState } from "react";
 import { Message } from "../useChatDialog";
+import { micOutline } from "ionicons/icons";
+import { IonIcon } from "@ionic/react";
 
 export const FoodDialog = (_: { onClose: () => void }) => {
     const model = useModel();
@@ -19,7 +21,7 @@ export const FoodDialog = (_: { onClose: () => void }) => {
 
     const onResolved = (v: ExtFoodLog) => {
         model.addLog(v);
-        setFoodToast("Dodano " + v.emoji + " " + v.kcal + "kcal");
+        setFoodToast(`Dodano ${v.name} ${v.emoji} - ${v.kcal} kcal`);
     };
 
     const logger = useFoodLogger({ onMsg, onResolved });
@@ -29,33 +31,47 @@ export const FoodDialog = (_: { onClose: () => void }) => {
             style={{
                 height: window.innerHeight,
                 overflow: "scroll",
-                padding: "40px",
-                paddingTop: "50px",
-                background: "#212121",
+                width: "100%",
+                display: "flex",
+                flexDirection: "column",
+                padding: 10,
+                maxHeight: 510,
             }}
         >
+            <Messages data={logger.messages} />
             <div>
-                <h1>AI-Powered Food Logger</h1>
-                <Messages data={logger.messages} />
                 {logger.isLoading ? (
                     <IonSpinner name="dots" />
                 ) : (
-                    <IonButton
-                        onClick={() => {
-                            if (logger.isLoading) return;
-                            if (rec.isRecording) return rec.stopRecording();
-                            rec.speechToText(logger.ask);
-                        }}
-                    >
-                        {rec.isRecording && <IonSpinner name="bubbles" />}
-                        {rec.isRecording ? "Stop" : "Odpowiedz"}
-                    </IonButton>
+                    <>
+                        <div
+                            className={"mic-container"}
+                            onClick={() => {
+                                // setIsRec(!isRec);
+                                if (logger.isLoading) return;
+                                if (rec.isRecording) return rec.stopRecording();
+                                rec.speechToText(logger.ask);
+                            }}
+                            style={{ marginBottom: 10 }}
+                        >
+                            <div
+                                className={`circle  ${
+                                    rec.isRecording ? "active" : ""
+                                }`}
+                            >
+                                <IonIcon
+                                    icon={micOutline}
+                                    style={{ fontSize: "40px" }}
+                                />
+                            </div>
+                        </div>
+                    </>
                 )}
             </div>
-
             <IonToast
                 position="top"
                 positionAnchor="header"
+                className="my-toast"
                 isOpen={foodToast !== ""}
                 onDidDismiss={() => setFoodToast("")}
                 message={foodToast}

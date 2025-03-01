@@ -1,18 +1,16 @@
-import { useEffect } from "react";
-import { createGesture, IonSpinner } from "@ionic/react";
-import { FoodDialogDrawer } from "../components/FoodDialog";
-import { useDrawerCmds } from "../components/Drawer";
+import { useEffect, useState } from "react";
+import { createGesture, IonDatetime, IonSpinner } from "@ionic/react";
+import { FoodDialog } from "../components/FoodDialog";
 import { useModel, version } from "../model";
 import { FoodList } from "../components/FoodList";
-import { CalendarDrawer } from "../components/Calendar";
-import { ExtraButton, PlusIcon } from "../components/ExtraButton";
+import { PlusIcon } from "../components/ExtraButton";
 import "./Home.css";
 import { Auth } from "./Auth";
+import { AnimatedBox } from "../components/AnimatedBox";
 
 const toTitle = (date: string) => {
     const d = new Date(date);
     return d.toLocaleDateString(undefined, {
-        year: "numeric",
         month: "long",
         day: "2-digit",
     });
@@ -33,9 +31,9 @@ const getPreviousDate = (current: string): Date => {
 };
 
 export const Home: React.FC = () => {
-    const dialogCmds = useDrawerCmds();
-    const calendarCmds = useDrawerCmds();
     const model = useModel();
+
+    const [panel, setPanel] = useState<"calendar" | "chat" | "none">("none");
 
     useEffect(() => {
         const container = document.getElementById("container");
@@ -61,12 +59,14 @@ export const Home: React.FC = () => {
 
         return () => gesture.destroy();
     }, [model.selectedDate, model]);
+
     if (model.user.type === "fetching")
         return (
             <div id="container">
                 <IonSpinner name="dots" />
             </div>
         );
+
     if (model.user.type !== "fetched") return <Auth />;
     return (
         <div id="container">
@@ -74,44 +74,149 @@ export const Home: React.FC = () => {
                 <IonSpinner name="dots" />
             ) : (
                 <>
-                    <h1
-                        style={{
-                            paddingLeft: 10,
-                            flex: 1,
-                            width: "100%",
-                            fontSize: "16px",
-                            marginBottom: 26,
-                            flexDirection: "row",
-                            display: "flex",
-                        }}
-                        onClick={calendarCmds.cmds.toggle}
-                    >
-                        <div style={{ flex: 1 }}>
-                            {toTitle(model.selectedDate)}
+                    <div style={{ display: "flex" }}>
+                        <div
+                            style={{
+                                background:
+                                    panel !== "chat"
+                                        ? "transparent"
+                                        : "linear-gradient(135deg, #333, #222)",
+                                borderRadius: "22px",
+                                padding: 10,
+                                fontWeight: 900,
+                                fontSize: 32,
+                                width: 50,
+                                height: 50,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                transition: "all 0.5s linear",
+                            }}
+                            onClick={() => {
+                                setPanel(panel === "chat" ? "none" : "chat");
+                            }}
+                        >
+                            <PlusIcon />
                         </div>
                         <div
                             style={{
-                                opacity: 0.3,
-                                fontSize: "12px",
-                                fontWeight: 900,
+                                paddingLeft: 10,
+                                flex: 1,
+                                fontWeight: 500,
+                                minWidth: 140,
+                                fontSize: "16px",
+                                cursor: "pointer",
+                                flexDirection: "row",
+                                display: "flex",
+                                alignItems: "center",
                             }}
+                            onClick={() =>
+                                setPanel(
+                                    panel === "calendar" ? "none" : "calendar"
+                                )
+                            }
                         >
-                            {version}
+                            <div
+                                style={{
+                                    background:
+                                        panel !== "calendar"
+                                            ? "transparent"
+                                            : "linear-gradient(135deg, #333, #222)",
+                                    padding: "10px 25px",
+                                    borderRadius: "22px",
+                                    height: 52,
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                }}
+                            >
+                                <div>{toTitle(model.selectedDate)}</div>
+                            </div>
+
+                            <div style={{ flex: 1 }} />
                         </div>
-                    </h1>
-                    <FoodList data={model.logs} setData={model.setLogs} />
-                    <ExtraButton
-                        icon={<PlusIcon />}
-                        content="Dodaj"
-                        onClick={dialogCmds.cmds.open}
+                    </div>
+                    <div style={{ position: "relative", zIndex: 100 }}>
+                        <AnimatedBox
+                            openHeightPx={572}
+                            closeHeightPx={18}
+                            isOpen={panel === "chat"}
+                        >
+                            <div
+                                style={{
+                                    marginTop: "38px",
+                                    borderRadius: "22px",
+                                    // background:
+                                    //     "linear-gradient(135deg, #333, #222)",
+                                    padding: 12,
+                                    backgroundColor: "rgba(25,25, 25, 0.8)",
+
+                                    backdropFilter: "blur(10px)", // Efekt rozmycia szkła
+                                    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)", // Delikatny cień
+                                }}
+                            >
+                                <FoodDialog onClose={() => setPanel("none")} />
+                            </div>
+                        </AnimatedBox>
+                        <AnimatedBox
+                            openHeightPx={405}
+                            closeHeightPx={18}
+                            isOpen={panel === "calendar"}
+                        >
+                            <div
+                                style={{
+                                    marginTop: "18px",
+                                    borderRadius: "22px",
+                                    width: "100%",
+                                    padding: 12,
+                                    backgroundColor: "rgba(25,25, 25, 0.8)",
+
+                                    backdropFilter: "blur(10px)", // Efekt rozmycia szkła
+                                    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)", // Delikatny cień
+                                }}
+                            >
+                                <IonDatetime
+                                    color="rose"
+                                    presentation="date"
+                                    max={new Date().toISOString()}
+                                    onIonChange={(e) => {
+                                        const selectedDate = e.detail.value;
+                                        if (typeof selectedDate === "string") {
+                                            model.selectDate(
+                                                new Date(selectedDate)
+                                            );
+                                        }
+                                    }}
+                                />
+                            </div>
+                        </AnimatedBox>
+                    </div>
+
+                    <FoodList
+                        data={model.logs}
+                        setData={model.setLogs}
+                        collapsedPx={
+                            panel === "none"
+                                ? undefined
+                                : panel === "calendar"
+                                ? "300px"
+                                : "200px"
+                        }
                     />
-                    <p>
-                        {model.user.value.email} ({model.user.value.uid})
-                    </p>
+                    <div
+                        style={{
+                            opacity: 0.1,
+                            fontSize: "12px",
+                            marginTop: "30px",
+                            fontWeight: 900,
+                            justifySelf: "center",
+                        }}
+                    >
+                        version {version}
+                    </div>
                 </>
             )}
-            <FoodDialogDrawer {...dialogCmds} />
-            <CalendarDrawer {...calendarCmds} />
+            {/* <FoodDialogDrawer {...dialogCmds} /> */}
         </div>
     );
 };
