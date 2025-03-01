@@ -10,7 +10,8 @@ export const FoodList = (p: {
 }) => {
     const d = p.data || [];
     const [foodData, setFoodData] = useState<Array<ExtFoodLog>>(d);
-    const total = foodData.reduce((acc, l) => acc + l.kcal, 0);
+    const total =
+        foodData.length > 1 ? foodData.reduce((acc, l) => acc + l.kcal, 0) : 0;
     useEffect(() => {
         setFoodData(d);
         console.log("food has changed", d);

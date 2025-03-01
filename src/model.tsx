@@ -165,4 +165,4 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         </modelContext.Provider>
     );
 };
-export const version = "0.0.11 beta";
+export const version = "0.0.12 beta";
