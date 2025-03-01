@@ -1,30 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ExtFoodLog } from "../useFoodLogger";
 import { FoodLogCard } from "./FoodLogCard";
 import { IonReorderGroup, IonReorder, IonItem } from "@ionic/react";
 
-export const FoodList = (p: { data: Array<ExtFoodLog> }) => {
-    const [foodData, setFoodData] = useState<Array<ExtFoodLog>>(p.data);
+export const FoodList = (p: {
+    data: Array<ExtFoodLog>;
+    setData: (v: Array<ExtFoodLog>) => void;
+}) => {
+    const d = p.data || [];
+    console.log("~~~~ d", d);
+    const [foodData, setFoodData] = useState<Array<ExtFoodLog>>(d);
     const total = foodData.reduce((acc, l) => acc + l.kcal, 0);
+    useEffect(() => {
+        setFoodData(d);
+        console.log("food has changed", d);
+    }, [d.map((v) => v.name).join("")]);
 
     const handleReorder = (event: CustomEvent) => {
         const { from, to, complete } = event.detail;
-        const updatedData = [...foodData];
-        const [movedItem] = updatedData.splice(from, 1);
-        updatedData.splice(to, 0, movedItem);
-        setFoodData(updatedData);
+        const next = [...foodData];
+        const [movedItem] = next.splice(from, 1);
+        next.splice(to, 0, movedItem);
+        setFoodData(next);
+        p.setData(next);
         complete();
     };
 
     return (
-        <div style={{ width: "100%" }}>
+        <div style={{ width: "100%", maxHeight: "70vh", overflow: "scroll" }}>
             <IonReorderGroup
                 disabled={false}
                 onIonItemReorder={handleReorder}
-                style={{ display: "grid", gap: "10px", margin: 0, padding: 0 }}
+                style={{
+                    display: "grid",
+                    margin: 0,
+                    padding: 0,
+                }}
             >
                 {foodData.length ? (
-                    foodData.map((e) => (
+                    foodData.map((e, i) => (
                         <IonItem
                             key={e.id}
                             lines="none"
@@ -36,7 +50,13 @@ export const FoodList = (p: { data: Array<ExtFoodLog> }) => {
                                 margin: 0,
                                 padding: 0,
                                 position: "relative",
-                                borderRadius: "20px",
+                                borderTopLeftRadius: i === 0 ? "30px" : 0,
+                                borderTopRightRadius: i === 0 ? "30px" : 0,
+                                borderBottomLeftRadius:
+                                    i === foodData.length - 1 ? "30px" : 0,
+                                borderBottomRightRadius:
+                                    i === foodData.length - 1 ? "30px" : 0,
+                                transition: "all 0.2s linear",
                             }}
                         >
                             <FoodLogCard data={e} />

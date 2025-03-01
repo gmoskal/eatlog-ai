@@ -12,7 +12,8 @@ export type GestureDrawerCmds = {
 export type DrawerProps = {
     delegateCommands: (cmds: GestureDrawerCmds) => void;
     closeHeight: number;
-    openHeightPercent: number;
+    openHeightPercent?: number;
+    openHeightPx?: number;
 };
 
 export const emptyCommands: GestureDrawerCmds = {
@@ -34,22 +35,29 @@ export const useDrawerCmds = (): UseDrawerCmds => {
 export const Drawer = (p: PropsWithChildren<DrawerProps>) => {
     const modal = useRef<HTMLIonModalElement>(null);
     const closeBP = Math.min(1, p.closeHeight / window.innerHeight);
-    const openBP = Math.min(1, p.openHeightPercent);
+    const openBP = p.openHeightPx
+        ? Math.min(1, p.openHeightPx / window.innerHeight)
+        : Math.min(1, p.openHeightPercent || 0.9);
     const breakpoints = [closeBP, openBP];
     const [isOpen, setIsOpen] = useState(false);
     const [isDismissed, setIsDissmised] = useState(true);
-
+    const open = () => {
+        setIsOpen(true);
+        setIsDissmised(false);
+        modal.current?.setCurrentBreakpoint(openBP);
+    };
+    const close = () => {
+        modal.current?.setCurrentBreakpoint(closeBP);
+    };
     useEffect(() => {
         p.delegateCommands({
-            open: () => {
-                setIsOpen(true);
-                setIsDissmised(false);
-                modal.current?.setCurrentBreakpoint(openBP);
-            },
-            close: () => {
-                modal.current?.setCurrentBreakpoint(closeBP);
-            },
+            open,
+            close,
             toggle: () => {
+                if (!isOpen) {
+                    open();
+                    return;
+                }
                 modal.current?.getCurrentBreakpoint().then((current) => {
                     const next = current === closeBP ? openBP : closeBP;
                     modal.current?.setCurrentBreakpoint(next);
@@ -68,11 +76,11 @@ export const Drawer = (p: PropsWithChildren<DrawerProps>) => {
             initialBreakpoint={isOpen ? openBP : closeBP}
             backdropDismiss={true}
             backdropBreakpoint={0.5}
+            id="drawer"
             onDidDismiss={() => {
                 setIsOpen(false);
                 setIsDissmised(true);
             }}
-            id="drawer"
             canDismiss={true}
         >
             {p.children}

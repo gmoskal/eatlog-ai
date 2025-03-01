@@ -28,7 +28,6 @@ export const handleSendToOpenAI = async (
         console.error("Error sending to OpenAI:", error);
     }
 };
-
 export const useRecorder = () => {
     const [isRecording, setIsRecording] = useState(false);
     const [audioBlob, setAudioBlob] = useState<Blob | null>(null);

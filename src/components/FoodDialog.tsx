@@ -30,7 +30,8 @@ export const FoodDialog = (_: { onClose: () => void }) => {
                 height: window.innerHeight,
                 overflow: "scroll",
                 padding: "40px",
-                background: "#111",
+                paddingTop: "50px",
+                background: "#212121",
             }}
         >
             <div>
@@ -68,7 +69,7 @@ export const FoodDialogDrawer = (p: UseDrawerCmds) => {
         <Drawer
             delegateCommands={p.setCmds}
             closeHeight={1}
-            openHeightPercent={0.9}
+            openHeightPercent={0.75}
         >
             <FoodDialog onClose={p.cmds.close} />
         </Drawer>

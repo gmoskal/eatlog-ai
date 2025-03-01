@@ -16,7 +16,8 @@ export const FoodLogCard = ({ data }: { data: FoodLog }) => {
         >
             <div
                 style={{
-                    padding: 0,
+                    padding: 5,
+                    paddingLeft: 10,
                     margin: 0,
                     gap: 10,
                     display: "flex",
@@ -25,17 +26,19 @@ export const FoodLogCard = ({ data }: { data: FoodLog }) => {
             >
                 <div
                     style={{
-                        background: "rgba(60,60,60,0.3)",
-                        borderRadius: 22,
+                        // background: "rgba(60,60,60,0.3)",
+                        borderRadius: "50%",
                         padding: 10,
-                        fontSize: 32,
+                        fontSize: 42,
                         width: 60,
                         height: 60,
-
+                        overflow: "hidden",
                         textAlign: "center",
                     }}
                 >
-                    {data.emoji.slice(0, 2)}{" "}
+                    <div style={{ marginTop: -7, marginLeft: -2 }}>
+                        {data.emoji.slice(0, 2)}{" "}
+                    </div>
                 </div>
                 <div
                     style={{
@@ -43,12 +46,12 @@ export const FoodLogCard = ({ data }: { data: FoodLog }) => {
                         display: "flex",
                         flexDirection: "column",
                         fontWeight: 500,
+                        color: "white",
                         lineHeight: "21px",
-                        fontSize: "12px",
-                        opacity: 0.8,
+                        fontSize: "15px",
                     }}
                 >
-                    <div>{data.name}</div>
+                    <div className="title">{data.name + ""}</div>
                     <div
                         style={{
                             opacity: 0.7,

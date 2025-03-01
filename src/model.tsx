@@ -1,12 +1,24 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { createContext, useContext, ReactNode, useState } from "react";
+import {
+    createContext,
+    useContext,
+    ReactNode,
+    useState,
+    useEffect,
+} from "react";
 import { ExtFoodLog, FoodLog } from "./useFoodLogger";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { auth, firestore } from "./firebase";
+import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
 
 export type Model = {
-    entriesMap: Record<string, Array<ExtFoodLog>>;
-    getLog: () => Array<ExtFoodLog>;
+    entriesMap: Record<string, { logs: Array<ExtFoodLog> }>;
+    logs: Array<ExtFoodLog>;
     selectedDate: string;
+    selectDate: (v: Date) => void;
     addLog: (v: ExtFoodLog) => void;
+    setLogs: (v: Array<ExtFoodLog>) => void;
+    user: { email: string; uid: string } | null;
 };
 
 const modelContext = createContext<Model | null>(null);
@@ -24,39 +36,6 @@ const initialFood: Array<ExtFoodLog> = [
         createdAt: new Date("2025-02-28").getTime(),
     },
     {
-        desc: "jogurt z koktajlem białkowym",
-        name: "Jogurt białkowy",
-        adjustment_reason: "cały jogurt miał 256 kilokalorii",
-        amount: "porcja",
-        details: "zawiera 26 gramów białka",
-        emoji: "🥤",
-        kcal: 256,
-        id: "2",
-        createdAt: new Date("2025-02-28").getTime(),
-    },
-    {
-        desc: "sajgonki z warzywami",
-        name: "sajgonik z warzywami",
-        adjustment_reason: "pięć małych sztuk",
-        amount: "pięć małych sztuk",
-        emoji: "🥟🥕",
-        kcal: 350,
-        id: "3",
-        createdAt: new Date("2025-02-28").getTime(),
-    },
-
-    {
-        name: "pstrąg",
-        desc: "pstrąg pieczony w piekarniku",
-        adjustment_reason: "cała ryba około 30-35 cm",
-        amount: "cała ryba",
-        details: "trochę oliwy, nie zjedzono ości i skóry",
-        emoji: "🐟",
-        kcal: 400,
-        id: "4",
-        createdAt: new Date("2025-02-28").getTime(),
-    },
-    {
         name: "kanapka z serem",
         desc: "kanapka z serem i z pomidorem",
         adjustment_reason: "kanapka",
@@ -67,19 +46,8 @@ const initialFood: Array<ExtFoodLog> = [
         id: "5",
         createdAt: new Date("2025-02-28").getTime(),
     },
-    {
-        name: "schabowy z surówką",
-        kcal: 500,
-        adjustment_reason:
-            "normalnych rozmiarów schabowy z surówką bez tłuszczu",
-        desc: "schabowy wielkości dłoni faceta z surówką z pomidorami i sałatą",
-        amount: "jeden",
-        details: "normalna wielkość, surówka bez tłuszczu",
-        emoji: "🍖🥗",
-        id: "6",
-        createdAt: new Date("2025-02-28").getTime(),
-    },
 ];
+
 export const useModel = () => {
     const context = useContext(modelContext);
     if (!context)
@@ -87,32 +55,135 @@ export const useModel = () => {
     return context;
 };
 
-export const ModelProvider = (p: { children: ReactNode }) => {
-    const [modelData, setModelData] = useState<Model>({
-        entriesMap: { "2025-02-28": initialFood },
-        selectedDate: "2025-02-28",
-        addLog: (_: ExtFoodLog) => null,
-        getLog: () => [],
-    });
+const formatDate = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+};
 
-    const addLog = (fl: ExtFoodLog) => {
+export const ModelProvider = (p: { children: ReactNode }) => {
+    const getLogs = () =>
+        modelData.entriesMap[modelData.selectedDate]?.logs || [];
+
+    const setLogs = (vs: Array<ExtFoodLog>) => {
         setModelData((v) => ({
             ...v,
             entriesMap: {
                 ...v.entriesMap,
-                [v.selectedDate]: [...(v.entriesMap[v.selectedDate] || []), fl],
+                [v.selectedDate]: { logs: vs },
+            },
+        }));
+    };
+    const addLog = (fl: ExtFoodLog) => {
+        console.log("adding:", fl.name, modelData.user);
+        setModelData((v) => ({
+            ...v,
+            entriesMap: {
+                ...v.entriesMap,
+                [v.selectedDate]: {
+                    logs: [...(v.entriesMap[v.selectedDate]?.logs || []), fl],
+                },
             },
         }));
     };
 
+    const selectDate = (date: Date) => {
+        const selectedDate = formatDate(date);
+        console.log("selectDate:", selectedDate);
+        setModelData((v) => ({
+            ...v,
+            entriesMap: {
+                ...v.entriesMap,
+                [selectedDate]: v.entriesMap[selectedDate] || [],
+            },
+            selectedDate,
+        }));
+    };
+    const setModelData: React.Dispatch<React.SetStateAction<Model>> = (
+        update
+    ) => {
+        _setModelData((prev) => {
+            const newState =
+                typeof update === "function" ? update(prev) : update;
+            setTimeout(async () => {
+                if (!newState?.user?.uid) return;
+                const entryDocRef = doc(
+                    firestore,
+                    "users",
+                    newState.user.uid,
+                    "entries",
+                    newState.selectedDate
+                );
+                await setDoc(
+                    entryDocRef,
+                    newState.entriesMap[newState.selectedDate],
+                    { merge: true }
+                );
+                console.log("saving doc done", entryDocRef);
+            }, 0);
+            return newState;
+        });
+    };
+    const selectedDate = formatDate(new Date());
+
+    const [modelData, _setModelData] = useState<Model>({
+        entriesMap: { [selectedDate]: { logs: initialFood } },
+        selectedDate,
+        selectDate,
+        addLog,
+        logs: [],
+        setLogs,
+        user: null,
+    });
+    useEffect(() => {
+        onAuthStateChanged(auth, (user: User | null) => {
+            if (!user && modelData.user !== null) {
+                console.log("!!!! logout");
+                _setModelData((v) => ({ ...v, user: null }));
+            }
+
+            if (user && !modelData.user) {
+                const u = { uid: user.uid, email: user.email || "" };
+                console.log("%%%% login", u);
+                _setModelData({
+                    ...modelData,
+                    user: u,
+                });
+            }
+        });
+    }, []);
+
+    useEffect(() => {
+        if (!modelData.user?.uid) return;
+        const entriesCollectionRef = collection(
+            firestore,
+            "users",
+            modelData.user.uid,
+            "entries"
+        );
+
+        const unsubscribe = onSnapshot(entriesCollectionRef, (snapshot) => {
+            const newEntriesMap: Model["entriesMap"] = {
+                ...modelData.entriesMap,
+            };
+            snapshot.forEach((doc) => {
+                newEntriesMap[doc.id] = doc.data() as {
+                    logs: Array<ExtFoodLog>;
+                };
+            });
+            console.log("@@@@ newEntriesMap", newEntriesMap);
+            _setModelData((prev) => ({
+                ...prev,
+                entriesMap: newEntriesMap,
+            }));
+        });
+
+        return () => unsubscribe();
+    }, [modelData.user?.uid]); // zależność tylko od uid
+
     return (
-        <modelContext.Provider
-            value={{
-                ...modelData,
-                addLog,
-                getLog: () => modelData.entriesMap[modelData.selectedDate],
-            }}
-        >
+        <modelContext.Provider value={{ ...modelData, logs: getLogs() }}>
             {p.children}
         </modelContext.Provider>
     );

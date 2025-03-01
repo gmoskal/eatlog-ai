@@ -73,8 +73,96 @@ body {
   --ion-text-color: #ffffff;
   background-color: #000;
   color: #ffffff;
+  user-select: none;
 }
 
 ion-backdrop.backdrop-no-tappable {
   pointer-events: all !important;
+}
+
+ion-datetime {
+  --background: #fff1f2;
+  --background-rgb: 255, 241, 242;
+
+  border-radius: 16px;
+  box-shadow: rgba(var(--ion-color-rose-rgb), 0.3) 0px 10px 15px -3px;
+}
+
+/* This sets the CSS variables for the rose color */
+:root {
+  --ion-color-rose: #3f5570;
+  --ion-color-rose-rgb: transparent;
+  --ion-color-rose-contrast: #ffffff;
+  --ion-color-rose-contrast-rgb: 255, 255, 255;
+  --ion-color-rose-shade: #73153b;
+  --ion-color-rose-tint: #8f2f56;
+}
+
+.ion-color-rose {
+  --background: transparent;
+  --ion-color-base: var(--ion-color-rose);
+  --ion-color-base-rgb: var(--ion-color-rose-rgb);
+  --ion-color-contrast: var(--ion-color-rose-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-rose-contrast-rgb);
+  --ion-color-shade: var(--ion-color-rose-shade);
+  --ion-color-tint: var(--ion-color-rose-tint);
+  --background-rgb: var(--ion-background-color)
+}
+
+ion-modal>.ion-page {
+  width: 430px !important;
+  max-width: 430px !important;
+  margin: 0 auto;
+  /* wyśrodkowanie modala */
+}
+
+ion-modal::part(handle) {
+  background-color: rgba(120, 120, 120, 0.3);
+  width: 100px;
+  height: 4px;
+  border-radius: 2px;
+  margin: 12px auto;
+}
+
+input {
+  padding: 10px;
+  border: none;
+  font-weight: 500;
+  letter-spacing: 1.02px;
+  padding-left: 1em;
+  border-radius: 10px;
+}
+
+button {
+  padding: 10px;
+  border: none;
+  font-weight: 500;
+  letter-spacing: 1.02px;
+  border-radius: 10px;
+  min-width: 210px;
+  height: 48px;
+  font-weight: 600;
+  font-size: large;
+  background-color: #11213b;
+  transition: all 0.3s ease-in-out;
+}
+
+button:hover {
+  background-color: #11213b;
+  color: #ffffff;
+}
+
+a {
+  color: white;
+  font-weight: 600;
+}
+
+a:hover {
+  cursor: pointer;
+}
+
+
+p {
+  font-weight: 600;
+  color: #aaa
 }
