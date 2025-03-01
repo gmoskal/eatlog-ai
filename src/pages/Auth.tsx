@@ -36,7 +36,12 @@ const LoginBase = (p: PropsWithChildren<LoginBaseProps>) => {
                     }))
                 }
             />
-            <button onClick={() => p.onClick(data)}>{p.content}</button>
+            <button
+                style={{ marginTop: "20px" }}
+                onClick={() => p.onClick(data)}
+            >
+                {p.content}
+            </button>
             {p.children}
         </div>
     );
@@ -60,9 +65,9 @@ export const Auth = () => {
         return (
             <>
                 <Login>
-                    <p>
-                        No account?{" "}
-                        <a onClick={() => setMode("register")}>Register here</a>
+                    <p style={{ maxWidth: 200, textAlign: "center" }}>
+                        No account? {"You may register "}
+                        <a onClick={() => setMode("register")}>here</a>
                     </p>
                 </Login>
             </>
@@ -71,9 +76,9 @@ export const Auth = () => {
         return (
             <>
                 <Register>
-                    <p>
-                        Already have an account?{" "}
-                        <a onClick={() => setMode("login")}>Login here</a>
+                    <p style={{ maxWidth: 200, textAlign: "center" }}>
+                        Already have an account? You may {"sign in "}
+                        <a onClick={() => setMode("login")}>here</a>
                     </p>
                 </Register>
             </>

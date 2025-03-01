@@ -119,10 +119,7 @@ export const ModelProvider = (p: { children: ReactNode }) => {
 
     useEffect(() => {
         onAuthStateChanged(auth, (fbUser: FBUser | null) => {
-            if (!fbUser && modelData.user.type === "fetched") {
-                _setModelData((v) => ({ ...v, user: { type: "not-fetched" } }));
-                return;
-            }
+            _setModelData((v) => ({ ...v, user: { type: "not-fetched" } }));
 
             if (fbUser && modelData.user.type !== "fetched") {
                 _setModelData({
@@ -168,4 +165,4 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         </modelContext.Provider>
     );
 };
-export const version = "0.0.10 beta";
+export const version = "0.0.11 beta";
