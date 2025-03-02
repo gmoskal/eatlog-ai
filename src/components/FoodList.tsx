@@ -165,8 +165,12 @@ export const FoodList = (p: FoodListProps) => {
                         // marginTop: "14px",
                         marginTop: p.collapsed ? -60 : 14,
                         position: "relative",
-                        top: p.collapsed ? -52 : 0,
+                        top: p.collapsed ? -62 : 0,
+                        alignItems: "flex-end",
+                        justifyContent: "flex-end",
+                        display: "flex",
                         right: 0,
+                        width: "100%",
                     }}
                 >
                     <Kcal v={total} />

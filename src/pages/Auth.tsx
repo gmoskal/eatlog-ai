@@ -11,7 +11,7 @@ type AuthMode = "register" | "login";
 const LoginBase = (p: PropsWithChildren<LoginBaseProps>) => {
     const [data, setData] = useState({ email: "", password: "" });
     return (
-        <div style={{ gap: "12px" }}>
+        <div style={{ gap: "12px", display: "flex", flexDirection: "column" }}>
             {p.title ? <h1>{p.title}</h1> : null}
             <input
                 value={data.email}
