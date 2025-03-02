@@ -25,7 +25,9 @@ root.render(
     <React.StrictMode>
         <ModelProvider>
             <IonApp>
-                <Home />
+                <div id="container">
+                    <Home />
+                </div>
             </IonApp>
         </ModelProvider>
     </React.StrictMode>

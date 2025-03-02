@@ -21,7 +21,7 @@ export const FoodDialog = (_: { onClose: () => void }) => {
 
     const onResolved = (v: ExtFoodLog) => {
         model.addLog(v);
-        setFoodToast(`Dodano ${v.name} ${v.emoji} - ${v.kcal} kcal`);
+        setFoodToast(`Dodano ${v.name} ${v.emoji} ${v.kcal} kcal`);
     };
 
     const logger = useFoodLogger({ onMsg, onResolved });
@@ -34,7 +34,6 @@ export const FoodDialog = (_: { onClose: () => void }) => {
                 width: "100%",
                 display: "flex",
                 flexDirection: "column",
-                padding: 10,
                 maxHeight: 510,
             }}
         >
@@ -47,7 +46,6 @@ export const FoodDialog = (_: { onClose: () => void }) => {
                         <div
                             className={"mic-container"}
                             onClick={() => {
-                                // setIsRec(!isRec);
                                 if (logger.isLoading) return;
                                 if (rec.isRecording) return rec.stopRecording();
                                 rec.speechToText(logger.ask);
@@ -69,7 +67,7 @@ export const FoodDialog = (_: { onClose: () => void }) => {
                 )}
             </div>
             <IonToast
-                position="top"
+                position="bottom"
                 positionAnchor="header"
                 className="my-toast"
                 isOpen={foodToast !== ""}

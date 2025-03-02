@@ -1,141 +1,176 @@
-import { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
+import {
+    DragDropContext,
+    Droppable,
+    Draggable,
+    DropResult,
+} from "@hello-pangea/dnd";
 import { ExtFoodLog } from "../useFoodLogger";
-import { FoodLogCard } from "./FoodLogCard";
-import { IonReorderGroup, IonReorder, IonItem } from "@ionic/react";
+import { FoodLogCard, Kcal } from "./FoodLogCard";
 
-export const FoodList = (p: {
+type FoodListProps = {
     data: Array<ExtFoodLog>;
     setData: (v: Array<ExtFoodLog>) => void;
-    collapsedPx?: string;
-}) => {
-    const d = p.data || [];
-    const [foodData, setFoodData] = useState<Array<ExtFoodLog>>(d);
-    const total =
-        foodData.length > 1 ? foodData.reduce((acc, l) => acc + l.kcal, 0) : 0;
-    useEffect(() => {
-        setFoodData(d);
-        console.log("food has changed", d);
-    }, [d.map((v) => v.name).join("")]);
+    collapsed?: boolean;
+};
 
-    const handleReorder = (event: CustomEvent) => {
-        const { from, to, complete } = event.detail;
-        const next = [...foodData];
-        const [movedItem] = next.splice(from, 1);
-        next.splice(to, 0, movedItem);
-        setFoodData(next);
-        p.setData(next);
-        complete();
+export const FoodList = (p: FoodListProps) => {
+    const [foodData, setFoodData] = useState<Array<ExtFoodLog>>(p.data);
+
+    useEffect(() => {
+        setFoodData(p.data);
+    }, [p.data]);
+
+    const total = foodData.reduce((acc, l) => acc + l.kcal, 0);
+
+    const onDragEnd = (result: DropResult) => {
+        if (!result.destination) return;
+        const reordered = Array.from(foodData);
+        const [removed] = reordered.splice(result.source.index, 1);
+        reordered.splice(result.destination.index, 0, removed);
+        setFoodData(reordered);
+        p.setData(reordered);
     };
 
     return (
         <div
             style={{
+                zIndex: 0,
                 width: "100%",
-                maxHeight: p.collapsedPx || "700px",
+                maxHeight: "700px",
+                overflowY: "auto",
                 transition: "all 0.3s ease-in-out",
-                overflow: "scroll",
-                padding: "20px 10px",
             }}
         >
-            <IonReorderGroup
-                disabled={false}
-                onIonItemReorder={handleReorder}
-                style={{
-                    display: "grid",
-                    margin: 0,
-                    padding: 0,
-                }}
-            >
-                {foodData.length ? (
-                    foodData.map((e) => (
-                        <IonItem
-                            key={e.id}
-                            lines="none"
-                            style={{
-                                "--padding-start": 0,
-                                "--padding-end": 0,
-                                "--inner-padding-end": 0,
-                                "--inner-padding-start": 0,
-                                margin: 0,
-                                padding: 0,
-                                position: "relative",
-                                // borderTopLeftRadius: i === 0 ? "30px" : 0,
-                                // borderTopRightRadius: i === 0 ? "30px" : 0,
-                                // borderBottomLeftRadius:
-                                //     i === foodData.length - 1 ? "30px" : 0,
-                                // borderBottomRightRadius:
-                                //     i === foodData.length - 1 ? "30px" : 0,
-                                transition: "all 0.2s linear",
-                                background: "#333",
-                                boxShadow: "none",
-                                border: "none",
-                            }}
+            <DragDropContext onDragEnd={onDragEnd}>
+                <Droppable droppableId="food-list">
+                    {(provided) => (
+                        <div
+                            {...provided.droppableProps}
+                            ref={provided.innerRef}
+                            style={
+                                p.collapsed
+                                    ? {
+                                          position: "relative",
+                                          //   width: collapsedContainerWidth,
+                                          height: "100px",
+                                          margin: "0 auto",
+                                          borderRadius: 22,
+                                          marginBottom: 40,
+                                          background: "transparent",
+                                          width: "100%",
+                                          transition:
+                                              "all 0.8s ease, background 0.3s ease-in-out",
+                                      }
+                                    : {
+                                          position: "static",
+                                          background: foodData.length
+                                              ? "#121212"
+                                              : "transparent",
+                                          borderRadius: 22,
+                                          paddingBottom: "14px",
+                                          transition:
+                                              "all 0.8s ease, background 0.3s ease-in-out",
+                                          display: "flex",
+                                          flexDirection: "column",
+                                          gap: "8px",
+                                          margin: "0 auto",
+                                          minHeight: 60,
+                                      }
+                            }
                         >
-                            <FoodLogCard data={e} />
-                            <IonReorder
-                                slot="start"
-                                style={{
-                                    position: "absolute",
-                                    top: 0,
-                                    left: 0,
-                                    width: 60,
-                                    height: 45,
-                                    opacity: 0,
-                                }}
-                            />
-                        </IonItem>
-                    ))
-                ) : (
-                    <h2 style={{ fontSize: 40, textAlign: "center" }}>😋</h2>
-                )}
-            </IonReorderGroup>
-            {total ? <Sum total={total} /> : null}
+                            {foodData.length ? (
+                                foodData.map((e, i) => (
+                                    <Draggable
+                                        key={e.id}
+                                        draggableId={e.id.toString()}
+                                        index={i}
+                                    >
+                                        {(provided, snapshot) => (
+                                            <div
+                                                ref={provided.innerRef}
+                                                {...provided.draggableProps}
+                                                {...provided.dragHandleProps}
+                                                style={
+                                                    p.collapsed
+                                                        ? {
+                                                              position:
+                                                                  "absolute",
+                                                              left: `${
+                                                                  i * 36
+                                                              }px`,
+                                                              top: 0,
+                                                              //   top: 0,
+                                                              width: "60px",
+                                                              height: "60px",
+                                                              overflow:
+                                                                  "hidden",
+                                                              transition:
+                                                                  "all 2.3s ease",
+                                                              opacity:
+                                                                  snapshot.isDragging
+                                                                      ? 0.29
+                                                                      : 1,
+                                                              zIndex: 1000 + i,
+                                                              ...provided
+                                                                  .draggableProps
+                                                                  .style,
+                                                          }
+                                                        : {
+                                                              userSelect:
+                                                                  "none",
+                                                              transition:
+                                                                  "all 2.3s ease",
+                                                              opacity:
+                                                                  snapshot.isDragging
+                                                                      ? 0.29
+                                                                      : 1,
+                                                              ...provided
+                                                                  .draggableProps
+                                                                  .style,
+                                                          }
+                                                }
+                                            >
+                                                <FoodLogCard
+                                                    data={e}
+                                                    locked={Boolean(
+                                                        p.collapsed
+                                                    )}
+                                                />
+                                            </div>
+                                        )}
+                                    </Draggable>
+                                ))
+                            ) : (
+                                <h2
+                                    style={{
+                                        fontSize: 40,
+                                        position: "relative",
+                                        top: -10,
+                                        textAlign: "center",
+                                    }}
+                                >
+                                    😋
+                                </h2>
+                            )}
+                            {provided.placeholder}
+                        </div>
+                    )}
+                </Droppable>
+            </DragDropContext>
+            {total > 0 && (
+                <div
+                    style={{
+                        paddingRight: 5,
+                        // marginTop: "14px",
+                        marginTop: p.collapsed ? -60 : 14,
+                        position: "relative",
+                        top: p.collapsed ? -52 : 0,
+                    }}
+                >
+                    <Kcal v={total} />
+                </div>
+            )}
         </div>
     );
 };
-const Sum = (p: { total: number }) => (
-    <div
-        style={{
-            padding: 10,
-            paddingLeft: 10,
-            display: "flex",
-            flexDirection: "column",
-            justifySelf: "end",
-            alignSelf: "flex-end",
-            width: 220,
-            marginTop: -10,
-            paddingRight: 10,
-        }}
-    >
-        <svg
-            width="200"
-            height="20"
-            xmlns="http://www.w3.org/2000/svg"
-            style={{ opacity: 0.1 }}
-        >
-            <path
-                d="M0 10 C 50 12, 100 8, 150 12 S 200 8, 200 10"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </svg>
-        <div
-            style={{
-                fontSize: 16,
-                padding: 0,
-                margin: 0,
-                fontWeight: 900,
-                alignSelf: "end",
-                marginTop: 8,
-            }}
-        >
-            <span style={{ color: "#eee" }}>{p.total}</span>
-            <span style={{ opacity: 0.4, fontSize: "12px" }}>
-                {" kcal"}
-            </span>{" "}
-        </div>
-    </div>
-);

@@ -1,4 +1,3 @@
-import "./Home.css";
 import { loginUser, registerUser } from "../firebase";
 import { PropsWithChildren, useState } from "react";
 
@@ -12,7 +11,7 @@ type AuthMode = "register" | "login";
 const LoginBase = (p: PropsWithChildren<LoginBaseProps>) => {
     const [data, setData] = useState({ email: "", password: "" });
     return (
-        <div id="container" style={{ gap: "12px" }}>
+        <div style={{ gap: "12px" }}>
             {p.title ? <h1>{p.title}</h1> : null}
             <input
                 value={data.email}

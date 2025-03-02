@@ -71,6 +71,19 @@ export const ModelProvider = (p: { children: ReactNode }) => {
 
     const selectDate = (date: Date) => {
         const selectedDate = formatDate(date);
+
+        // Pobieramy dzisiejszą datę w tym samym formacie
+        const today = formatDate(new Date());
+
+        // Ustawienie hash w URL tylko jeśli to NIE jest dzisiejsza data
+        if (typeof window !== "undefined") {
+            if (selectedDate === today) {
+                window.history.replaceState(null, "", window.location.pathname); // Usuwa hash
+            } else {
+                window.location.hash = `#${selectedDate}`;
+            }
+        }
+
         setModelData((v) => ({
             ...v,
             entriesMap: {
@@ -104,7 +117,25 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             return newState;
         });
     };
-    const selectedDate = formatDate(new Date());
+
+    const getSelectedDate = (): string => {
+        const hashDate = window.location.hash.replace("#", "").trim();
+
+        const isValidPastDate = (dateStr: string): boolean => {
+            if (!dateStr) return false;
+            const parsedDate = new Date(dateStr);
+            if (isNaN(parsedDate.getTime())) return false;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            parsedDate.setHours(0, 0, 0, 0);
+
+            return parsedDate <= today;
+        };
+
+        return isValidPastDate(hashDate) ? hashDate : formatDate(new Date());
+    };
+    const selectedDate = getSelectedDate();
 
     const [modelData, _setModelData] = useState<Model>({
         entriesMap: {},
@@ -159,10 +190,15 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         return () => unsubscribe();
     }, [modelData.user.type]);
 
+    useEffect(() => {
+        const hash = window.location.hash.replace("#", "");
+        if (formatDate(new Date()) === hash) window.location.hash = "";
+    }, []);
+
     return (
         <modelContext.Provider value={{ ...modelData, logs: getLogs() }}>
             {p.children}
         </modelContext.Provider>
     );
 };
-export const version = "0.0.12 beta";
+export const version = "0.0.14 beta";

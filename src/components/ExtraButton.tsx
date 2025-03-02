@@ -1,52 +1,79 @@
+import { CSSProperties, PropsWithChildren } from "react";
+import { useSpring, animated } from "react-spring";
 import { IonIcon } from "@ionic/react";
 import { addOutline } from "ionicons/icons";
 
-export const PlusIcon = () => (
-    <IonIcon
-        icon={addOutline}
-        style={{
-            fontSize: "32px",
-            color: "var(--ion-color-primary-contrast)",
-        }}
-    />
-);
+export const PlusIcon = (p: { deg?: boolean }) => {
+    // Animujemy `rotate` od 0 do 45 stopni
+    const springStyles = useSpring({
+        transform: `rotate(${p.deg ? 45 : 0}deg)`,
+        config: { tension: 200, friction: 15 }, // Możesz dostosować
+    });
 
-export const ExtraButton = (p: {
+    return (
+        <animated.div style={{ display: "inline-block", ...springStyles }}>
+            <IonIcon
+                icon={addOutline}
+                style={{
+                    fontSize: "32px",
+                    color: "var(--ion-color-primary-contrast)",
+                }}
+            />
+        </animated.div>
+    );
+};
+import { to } from "react-spring";
+
+type ExtraButtonProps = {
     onClick: () => void;
-    content: string;
-    icon?: React.ReactElement;
-}) => (
-    <div
-        style={{
-            borderRadius: 22,
-            border: "none",
-            width: "100%",
-            padding: 0,
-            cursor: "pointer",
-            marginTop: 0,
-        }}
-        onClick={p.onClick}
-    >
-        <div
+    selected: boolean;
+    style?: CSSProperties;
+    selectedColors?: [string, string];
+    colors?: [string, string];
+};
+
+export const ExtraButton = ({
+    onClick,
+    selected,
+    style,
+    children,
+    ...p
+}: PropsWithChildren<ExtraButtonProps>) => {
+    const { color1, color2 } = useSpring({
+        color1: selected
+            ? p.selectedColors?.[0] || "#333"
+            : p.colors?.[0] || "#111", // kolor pierwszego "stopu" w gradiencie
+        color2: selected
+            ? p.selectedColors?.[1] || "#222"
+            : p.colors?.[1] || "#050505", // kolor drugiego "stopu" w gradiencie
+        config: { tension: 200, friction: 20 },
+    });
+
+    return (
+        <animated.div
+            onClick={onClick}
             style={{
-                padding: 0,
-                margin: 0,
-                gap: 10,
+                ...style,
+                cursor: "pointer",
+                zIndex: 1000,
+                borderRadius: 22,
+                padding: "10px 20px",
+                fontWeight: 500,
+                fontSize: 18,
+                minWidth: 50,
+                height: 50,
                 display: "flex",
                 alignItems: "center",
+                justifyContent: "center",
+                // Kluczowy moment: wykorzystujemy "to" z react-spring, żeby stworzyć
+                // dynamiczny background typu gradient oparty na color1 i color2
+                background: to(
+                    [color1, color2],
+                    (c1, c2) => `linear-gradient(155deg, ${c1}, ${c2})`
+                ),
             }}
         >
-            {p.icon ? <></> : null}
-            <div
-                style={{
-                    flex: 1,
-                    fontWeight: 600,
-                    display: "flex",
-                    flexDirection: "column",
-                }}
-            >
-                <div>{p.content}</div>
-            </div>
-        </div>
-    </div>
-);
+            {children}
+        </animated.div>
+    );
+};
