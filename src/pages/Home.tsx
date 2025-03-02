@@ -192,7 +192,7 @@ export const Home: React.FC = () => {
                     justifySelf: "center",
                 }}
             >
-                Powered by OpenAI, version {version}
+                Powered by AI, version {version}
             </div>
         </>
     );

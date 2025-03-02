@@ -166,6 +166,7 @@ export const FoodList = (p: FoodListProps) => {
                         marginTop: p.collapsed ? -60 : 14,
                         position: "relative",
                         top: p.collapsed ? -52 : 0,
+                        right: 0,
                     }}
                 >
                     <Kcal v={total} />
