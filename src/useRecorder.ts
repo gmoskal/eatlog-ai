@@ -1,14 +1,19 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import RecordRTC, { StereoAudioRecorder, State } from "recordrtc";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// import { useState, useRef } from "react";
+
+// const isSafari = () =>
+//     /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
 export const handleSendToOpenAI = async (
     audioBlob: Blob,
     onFinish: (text: string) => void
 ) => {
     const formData = new FormData();
-    // Użyj odpowiedniej nazwy pliku – przyjmijmy, że dla Safari wybieramy mp4
     formData.append("file", audioBlob, "audio.mp4");
     formData.append("model", "whisper-1");
-    formData.append("language", "pl");
+    // formData.append("language", "pl");
 
     try {
         const response = await fetch(
@@ -30,219 +35,166 @@ export const handleSendToOpenAI = async (
     }
 };
 
-export const useRecorderDesktop = () => {
-    const [isRecording, setIsRecording] = useState(false);
-    const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+export const useRecorderDesktop = (p: { onText: (v: string) => void }) => {
+    const [recordingTime, setRecordingTime] = useState(0);
+    const [recordingStatus, setRecordingStatus] = useState<State>();
     const [audioURL, setAudioURL] = useState<string>("");
-    const audioChunksRef = useRef<Blob[]>([]);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const audioStreamRef = useRef<MediaStream | null>(null);
 
-    const startRecording = async (onFinish?: (b: Blob) => Promise<void>) => {
+    const intervalRef = useRef<any>(null);
+    const recorderRef = useRef<any>(null);
+
+    const startRecording = async () => {
         try {
-            setAudioURL("");
-            setAudioBlob(null);
-            const stream = await navigator.mediaDevices.getUserMedia({
-                audio: true,
+            const microphone = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    sampleRate: 44100,
+                },
             });
-            audioStreamRef.current = stream;
+            recorderRef.current = new RecordRTC(microphone, {
+                type: "audio",
+                recorderType: StereoAudioRecorder,
+                desiredSampRate: 16000,
+                disableLogs: true,
+            });
 
-            // Wybieramy MIME type zależnie od tego, co obsługuje przeglądarka.
-            let mimeType = "";
-            if (MediaRecorder.isTypeSupported("audio/mp4")) {
-                mimeType = "audio/mp4";
-            } else if (MediaRecorder.isTypeSupported("audio/webm")) {
-                mimeType = "audio/webm";
-            }
-            // Opcjonalnie – jeśli nie znaleziono, nie ustawiamy typu
-            const options = mimeType ? { mimeType } : undefined;
-
-            const mediaRecorder = new MediaRecorder(stream, options);
-            mediaRecorderRef.current = mediaRecorder;
-
-            mediaRecorder.ondataavailable = (event) => {
-                audioChunksRef.current.push(event.data);
-            };
-
-            mediaRecorder.onstop = () => {
-                // Dla konstruktora Blob używamy właściwości 'type'
-                const blobOptions = mimeType ? { type: mimeType } : undefined;
-                const blob = new Blob(audioChunksRef.current, blobOptions);
-                audioChunksRef.current = [];
-                setAudioBlob(blob);
-                setAudioURL(URL.createObjectURL(blob));
-                onFinish?.(blob);
-
-                audioStreamRef.current
-                    ?.getTracks()
-                    .forEach((track) => track.stop());
-                audioStreamRef.current = null;
-            };
-
-            mediaRecorder.start();
-            setIsRecording(true);
-        } catch (err) {
-            console.error("Microphone access denied:", err);
+            recorderRef.current.startRecording();
+            recorderRef.current.microphone = microphone;
+            setRecordingStatus("recording");
+        } catch (error) {
+            alert("Unable to access your microphone.");
+            console.error(error);
         }
     };
 
-    const stopRecording = () => {
-        mediaRecorderRef.current?.stop();
-        setIsRecording(false);
+    const stopRecording = (
+        callBack: (blob?: Blob, blobURL?: string) => void
+    ) => {
+        recorderRef.current?.stopRecording((blobURL: string) => {
+            recorderRef.current.microphone.stop();
+            setRecordingStatus("stopped");
+            setRecordingTime(0);
+            // const blob = recorderRef.current.getBlob();
+            callBack(recorderRef.current.getBlob(), blobURL);
+            setAudioURL(blobURL);
+        });
     };
 
-    const speechToText = async (cb: (text: string) => void) =>
-        startRecording((blob) => handleSendToOpenAI(blob, cb));
+    const getBlob = (): Blob => {
+        return recorderRef.current?.getBlob();
+    };
 
+    useEffect(() => {
+        if (recordingStatus == "recording") {
+            intervalRef.current = setInterval(() => {
+                setRecordingTime((prev) => prev + 1);
+            }, 1000);
+        }
+
+        if (!recordingStatus || recordingStatus == "stopped") {
+            clearInterval(intervalRef.current!);
+        }
+
+        return () => clearInterval(intervalRef.current!);
+    }, [recordingStatus]);
     const textToSpeech = (text: string) => {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "pl-PL";
         utterance.rate = 1.3;
         window.speechSynthesis.speak(utterance);
     };
-
     return {
-        isRecording,
-        audioBlob,
-        audioURL,
+        recordingStatus,
+        recordingTime,
+        // stopRecording,
+        getBlob,
+
+        isRecording: recordingStatus === "recording",
         startRecording,
-        stopRecording,
-        speechToText,
+        audioURL,
+        stopRecording: () =>
+            stopRecording((blob) => blob && handleSendToOpenAI(blob, p.onText)),
         textToSpeech,
     };
 };
-
-export const useRecorder = () => {
-    const u = useRecorderDesktop();
-    const [isRecording, setIsRecording] = useState(false);
-    const [audioURL, setAudioURL] = useState<string>("");
-    const audioContextRef = useRef<AudioContext | null>(null);
-    const mediaStreamRef = useRef<MediaStream | null>(null);
-    const processorRef = useRef<ScriptProcessorNode | null>(null);
-    const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
-    const audioDataRef = useRef<Float32Array[]>([]);
-
-    const startRecording = async () => {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                audio: true,
-            });
-            mediaStreamRef.current = stream;
-
-            const audioContext = new AudioContext();
-            audioContextRef.current = audioContext;
-            const source = audioContext.createMediaStreamSource(stream);
-            sourceRef.current = source;
-
-            // Zwiększamy rozmiar bufora – spróbuj 8192 zamiast 4096
-            const bufferSize = 8192;
-            const processor = audioContext.createScriptProcessor(
-                bufferSize,
-                1,
-                1
-            );
-            processorRef.current = processor;
-            audioDataRef.current = [];
-
-            processor.onaudioprocess = (event: AudioProcessingEvent) => {
-                const inputData = event.inputBuffer.getChannelData(0);
-                // Tworzymy kopię danych
-                audioDataRef.current.push(new Float32Array(inputData));
-            };
-
-            // Łączymy źródło -> processor -> wyjście, aby processor działał
-            source.connect(processor);
-            processor.connect(audioContext.destination);
-
-            setIsRecording(true);
-        } catch (err) {
-            console.error("Microphone access denied:", err);
-        }
-    };
-
-    const stopRecording = async () => {
-        if (processorRef.current) processorRef.current.disconnect();
-        if (sourceRef.current) sourceRef.current.disconnect();
-        if (mediaStreamRef.current)
-            mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-
-        // Dodajemy krótkie opóźnienie, aby upewnić się, że ostatnie próbki zostaną zebrane
-        await new Promise((resolve) => setTimeout(resolve, 100));
-
-        const mergedBuffer = mergeBuffers(audioDataRef.current);
-        const sampleRate = audioContextRef.current?.sampleRate || 44100;
-        const wavBlob = encodeWAV(mergedBuffer, sampleRate);
-        setAudioURL(URL.createObjectURL(wavBlob));
-        setIsRecording(false);
-
-        // Czyszczenie
-        audioDataRef.current = [];
-        processorRef.current = null;
-        sourceRef.current = null;
-        if (audioContextRef.current) {
-            await audioContextRef.current.close();
-            audioContextRef.current = null;
-        }
-    };
-
-    return {
-        isRecording,
-        audioURL,
-        startRecording,
-        stopRecording,
-        speechToText: u.speechToText,
-        textToSpeech: u.textToSpeech,
-    };
-};
-
-// Łączy tablice Float32Array w jedną
-function mergeBuffers(buffers: Float32Array[]): Float32Array {
-    const totalLength = buffers.reduce((sum, buffer) => sum + buffer.length, 0);
-    const result = new Float32Array(totalLength);
-    let offset = 0;
-    buffers.forEach((buffer) => {
-        result.set(buffer, offset);
-        offset += buffer.length;
-    });
-    return result;
-}
-
-// Enkoduje próbki do formatu WAV i zwraca Blob
-function encodeWAV(samples: Float32Array, sampleRate: number): Blob {
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buffer);
-    writeString(view, 0, "RIFF");
-    view.setUint32(4, 36 + samples.length * 2, true);
-    writeString(view, 8, "WAVE");
-    writeString(view, 12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); // PCM format
-    view.setUint16(22, 1, true); // mono
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeString(view, 36, "data");
-    view.setUint32(40, samples.length * 2, true);
-
-    floatTo16BitPCM(view, 44, samples);
-    return new Blob([view], { type: "audio/wav" });
-}
-
-function floatTo16BitPCM(
-    output: DataView,
-    offset: number,
-    input: Float32Array
-) {
-    for (let i = 0; i < input.length; i++, offset += 2) {
-        let s = Math.max(-1, Math.min(1, input[i]));
-        s = s < 0 ? s * 0x8000 : s * 0x7fff;
-        output.setInt16(offset, s, true);
-    }
-}
-
-function writeString(view: DataView, offset: number, str: string) {
-    for (let i = 0; i < str.length; i++) {
-        view.setUint8(offset + i, str.charCodeAt(i));
-    }
-}
+// export const useRecorderDesktop = (p: { onText: (v: string) => void }) => {
+// const [isRecording, setIsRecording] = useState(false);
+// const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+// const [audioURL, setAudioURL] = useState<string>("");
+// const audioChunksRef = useRef<Blob[]>([]);
+// const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+// const audioStreamRef = useRef<MediaStream | null>(null);
+// const startRecording = async (onFinish?: (b: Blob) => Promise<void>) => {
+//     try {
+//         setAudioURL("");
+//         setAudioBlob(null);
+//         await navigator.mediaDevices.getUserMedia({
+//             audio: {
+//                 echoCancellation: true,
+//                 noiseSuppression: true,
+//                 sampleRate: 44100,
+//             },
+//         });
+//         // Pobieramy stream – możesz również dodać tutaj constraints
+//         const stream = await navigator.mediaDevices.getUserMedia({
+//             audio: true,
+//         });
+//         audioStreamRef.current = stream;
+//         // Wybieramy MIME type w zależności od wsparcia
+//         let mimeType = "";
+//         if (MediaRecorder.isTypeSupported("audio/mp4")) {
+//             mimeType = "audio/mp4";
+//         } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+//             mimeType = "audio/webm";
+//         }
+//         const options = mimeType ? { mimeType } : undefined;
+//         const mediaRecorder = new MediaRecorder(stream, options);
+//         mediaRecorderRef.current = mediaRecorder;
+//         mediaRecorder.ondataavailable = (event) => {
+//             audioChunksRef.current.push(event.data);
+//         };
+//         mediaRecorder.onstop = () => {
+//             // Wymuś wysłanie ostatniej porcji danych
+//             try {
+//                 mediaRecorder.requestData();
+//             } catch (e) {
+//                 console.warn("requestData failed", e);
+//             }
+//             const blobOptions = mimeType ? { type: mimeType } : undefined;
+//             // Ustal opóźnienie: dłuższe dla Safari, krótsze dla innych
+//             const delay = isSafari() ? 500 : 100;
+//             setTimeout(() => {
+//                 const blob = new Blob(audioChunksRef.current, blobOptions);
+//                 audioChunksRef.current = [];
+//                 setAudioBlob(blob);
+//                 setAudioURL(URL.createObjectURL(blob));
+//                 onFinish?.(blob);
+//                 // Zatrzymaj wszystkie tracki w strumieniu
+//                 if (audioStreamRef.current) {
+//                     audioStreamRef.current
+//                         .getTracks()
+//                         .forEach((track) => track.stop());
+//                     audioStreamRef.current = null;
+//                 }
+//             }, delay);
+//         };
+//         mediaRecorder.start();
+//         setIsRecording(true);
+//     } catch (err) {
+//         console.error("Microphone access denied:", err);
+//     }
+// };
+// const stopRecording = () => {
+//     if (
+//         mediaRecorderRef.current &&
+//         mediaRecorderRef.current.state !== "inactive"
+//     ) {
+//         mediaRecorderRef.current.stop();
+//     }
+//     setIsRecording(false);
+//     // Nie zatrzymujemy tracków tutaj – to nastąpi w onstop po opóźnieniu.
+// };
+// const speechToText = async (cb: (text: string) => void) =>
+//     startRecording((blob) => handleSendToOpenAI(blob, cb));
+//};

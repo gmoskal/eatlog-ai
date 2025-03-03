@@ -37,17 +37,17 @@ export function getRandomWords(minWords: number, maxWords: number): string {
 export const FoodDialog = (p: { onDismiss: () => void }) => {
     const containerRef = useRef<HTMLIonContentElement>(null);
     const model = useModel();
-    const rec = useRecorderDesktop();
-    const onMsg = (msg: Message<FoodLog>) => {
-        // if (msg.role === "assistant") rec.textToSpeech(msg.content);
-    };
 
     const onResolved = (v: ExtFoodLog) => {
         model.addLog(v);
         setFoodToast(`Dodano ${v.name} ${v.emoji} ${v.kcal} kcal`);
     };
-
+    const onMsg = (msg: Message<FoodLog>) => {
+        // if (msg.role === "assistant") rec.textToSpeech(msg.content);
+    };
     const logger = useFoodLogger({ onMsg, onResolved });
+
+    const rec = useRecorderDesktop({ onText: logger.ask });
 
     const [foodToast, setFoodToast] = useState<string>("");
     useEffect(() => {
@@ -125,6 +125,7 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                                 data={model.logs}
                                 setData={model.setLogs}
                                 collapsed
+                                onRemove={() => null}
                             />
                         </div>
                         <div style={{}}>
@@ -158,16 +159,18 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                             <div
                                 className={"mic-container"}
                                 onClick={() => {
-                                    // if (logger.isLoading) return;
-                                    // if (rec.isRecording) return rec.stopRecording();
+                                    if (logger.isLoading) return;
+                                    if (rec.isRecording)
+                                        return rec.stopRecording();
+                                    else rec.startRecording();
                                     // rec.speechToText(logger.ask);
-                                    logger.addMsg({
-                                        role:
-                                            logger.messages.length % 2
-                                                ? "user"
-                                                : "assistant",
-                                        content: getRandomWords(6, 30),
-                                    });
+                                    // logger.addMsg({
+                                    //     role:
+                                    //         logger.messages.length % 2
+                                    //             ? "user"
+                                    //             : "assistant",
+                                    //     content: getRandomWords(6, 30),
+                                    // });
                                 }}
                                 style={{ marginBottom: 10 }}
                             >
