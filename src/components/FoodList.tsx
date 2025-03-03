@@ -37,8 +37,8 @@ export const FoodList = (p: FoodListProps) => {
             style={{
                 zIndex: 0,
                 width: "100%",
-                maxHeight: "700px",
-                overflowY: "auto",
+                maxHeight: p.collapsed ? "100px" : "700px",
+                overflowY: p.collapsed ? "hidden" : "auto",
                 transition: "all 0.3s ease-in-out",
             }}
         >
@@ -55,7 +55,7 @@ export const FoodList = (p: FoodListProps) => {
                                           //   width: collapsedContainerWidth,
                                           height: "100px",
                                           margin: "0 auto",
-                                          borderRadius: 22,
+                                          borderRadius: 16,
                                           marginBottom: 40,
                                           background: "transparent",
                                           width: "100%",
@@ -65,9 +65,9 @@ export const FoodList = (p: FoodListProps) => {
                                     : {
                                           position: "static",
                                           background: foodData.length
-                                              ? "#121212"
+                                              ? "linear-gradient(135deg, #141414 0%, #141414 100%)"
                                               : "transparent",
-                                          borderRadius: 22,
+                                          borderRadius: 16,
                                           paddingBottom: "14px",
                                           transition:
                                               "all 0.8s ease, background 0.3s ease-in-out",
@@ -76,6 +76,7 @@ export const FoodList = (p: FoodListProps) => {
                                           gap: "8px",
                                           margin: "0 auto",
                                           minHeight: 60,
+                                          paddingTop: 10,
                                       }
                             }
                         >
@@ -161,7 +162,7 @@ export const FoodList = (p: FoodListProps) => {
             {total > 0 && (
                 <div
                     style={{
-                        paddingRight: 5,
+                        paddingRight: 16,
                         // marginTop: "14px",
                         marginTop: p.collapsed ? -60 : 14,
                         position: "relative",

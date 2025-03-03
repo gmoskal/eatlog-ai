@@ -9,6 +9,7 @@ import { ExtFoodLog } from "./useFoodLogger";
 import { onAuthStateChanged, User as FBUser } from "firebase/auth";
 import { auth, firestore } from "./firebase";
 import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
+import { getCaloricColor } from "./utils";
 export type Async<T> =
     | { type: "fetched"; value: T }
     | { type: "not-fetched" | "fetching" }
@@ -16,7 +17,11 @@ export type Async<T> =
 export type User = { email: string; uid: string };
 
 export type DayLogs = { logs: Array<ExtFoodLog> };
-
+export type DateHighlight = {
+    date: string;
+    textColor: string;
+    backgroundColor: string;
+};
 export type Model = {
     entriesMapLoader: Async<true>;
     entriesMap: Record<string, DayLogs>;
@@ -26,6 +31,7 @@ export type Model = {
     addLog: (v: ExtFoodLog) => void;
     setLogs: (v: Array<ExtFoodLog>) => void;
     user: Async<User>;
+    highlightedDates: Array<DateHighlight>;
 };
 
 const modelContext = createContext<Model | null>(null);
@@ -139,6 +145,7 @@ export const ModelProvider = (p: { children: ReactNode }) => {
 
     const [modelData, _setModelData] = useState<Model>({
         entriesMap: {},
+        highlightedDates: [],
         entriesMapLoader: { type: "not-fetched" },
         selectedDate,
         selectDate,
@@ -180,10 +187,13 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         const unsubscribe = onSnapshot(entriesCollectionRef, (snapshot) => {
             const entriesMap: Model["entriesMap"] = { ...modelData.entriesMap };
             snapshot.forEach((d) => (entriesMap[d.id] = d.data() as DayLogs));
+            const highlightedDates = tohighlightedDates(entriesMap);
+            console.log("hdates", highlightedDates);
             _setModelData((prev) => ({
                 ...prev,
                 entriesMap,
                 entriesMapLoader: { type: "fetched", value: true },
+                highlightedDates,
             }));
         });
 
@@ -201,4 +211,16 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         </modelContext.Provider>
     );
 };
-export const version = "0.0.14 beta";
+export const version = "0.0.20 beta";
+
+const tohighlightedDates = (v: Model["entriesMap"]): Array<DateHighlight> =>
+    Object.keys(v).map(
+        (date: string): DateHighlight => ({
+            date,
+            ...getCaloricColor({
+                colors: ["#006600", "#ff2200"],
+                goal: 2000,
+                value: v[date].logs.reduce((acc, v) => acc + v.kcal, 0),
+            }),
+        })
+    );

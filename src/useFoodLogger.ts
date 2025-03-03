@@ -121,5 +121,6 @@ export const useFoodLogger = (p: {
         messages: chat.messages,
         ask,
         isLoading,
+        addMsg: chat.addMsg,
     };
 };

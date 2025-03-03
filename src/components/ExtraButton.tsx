@@ -3,7 +3,7 @@ import { useSpring, animated } from "react-spring";
 import { IonIcon } from "@ionic/react";
 import { addOutline } from "ionicons/icons";
 
-export const PlusIcon = (p: { deg?: boolean }) => {
+export const PlusIcon = (p: { deg?: boolean; style?: CSSProperties }) => {
     // Animujemy `rotate` od 0 do 45 stopni
     const springStyles = useSpring({
         transform: `rotate(${p.deg ? 45 : 0}deg)`,
@@ -11,7 +11,9 @@ export const PlusIcon = (p: { deg?: boolean }) => {
     });
 
     return (
-        <animated.div style={{ display: "inline-block", ...springStyles }}>
+        <animated.div
+            style={{ display: "inline-block", ...springStyles, ...p.style }}
+        >
             <IonIcon
                 icon={addOutline}
                 style={{
@@ -30,6 +32,7 @@ type ExtraButtonProps = {
     style?: CSSProperties;
     selectedColors?: [string, string];
     colors?: [string, string];
+    open?: boolean;
 };
 
 export const ExtraButton = ({
@@ -56,8 +59,9 @@ export const ExtraButton = ({
                 ...style,
                 cursor: "pointer",
                 zIndex: 1000,
-                borderRadius: 22,
+
                 padding: "10px 20px",
+                transition: "all 0.2 linear",
                 fontWeight: 500,
                 fontSize: 18,
                 minWidth: 50,

@@ -64,8 +64,7 @@ http://ionicframework.com/docs/theming/ */
   --ion-color-dark-shade: #292929;
   --ion-color-dark-tint: #444444;
   --ion-background-color: #000;
-
-
+  --ion-padding: 0px;
 }
 
 body {
@@ -80,34 +79,6 @@ ion-backdrop.backdrop-no-tappable {
   pointer-events: all !important;
 }
 
-ion-datetime {
-  --background: #fff1f2;
-  --background-rgb: 255, 241, 242;
-
-  border-radius: 16px;
-  box-shadow: rgba(var(--ion-color-rose-rgb), 0.3) 0px 10px 15px -3px;
-}
-
-/* This sets the CSS variables for the rose color */
-:root {
-  --ion-color-rose: #3f5570;
-  --ion-color-rose-rgb: transparent;
-  --ion-color-rose-contrast: #ffffff;
-  --ion-color-rose-contrast-rgb: 255, 255, 255;
-  --ion-color-rose-shade: #73153b;
-  --ion-color-rose-tint: #8f2f56;
-}
-
-.ion-color-rose {
-  --background: transparent;
-  --ion-color-base: var(--ion-color-rose);
-  --ion-color-base-rgb: var(--ion-color-rose-rgb);
-  --ion-color-contrast: var(--ion-color-rose-contrast);
-  --ion-color-contrast-rgb: var(--ion-color-rose-contrast-rgb);
-  --ion-color-shade: var(--ion-color-rose-shade);
-  --ion-color-tint: var(--ion-color-rose-tint);
-  --background-rgb: var(--ion-background-color)
-}
 
 @import url('https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
@@ -140,13 +111,6 @@ ion-datetime {
 
 .title:first-letter {
   text-transform: uppercase
-}
-
-ion-modal>.ion-page {
-  width: 430px !important;
-  max-width: 430px !important;
-  margin: 0 auto;
-  /* wyśrodkowanie modala */
 }
 
 ion-modal::part(handle) {
@@ -221,12 +185,14 @@ p {
 .mic-container .circle {
   width: 80px;
   height: 80px;
-  border-radius: 50%;
+  border-radius: 16px;
   /* Bazowy szary gradient */
-  background: linear-gradient(135deg, #333, #222);
+  background:
+    /*linear-gradient(135deg, #007bff8f, #007bff8f);*/
+    rgba(17, 33, 59);
   position: relative;
   cursor: pointer;
-  opacity: 0.9;
+  opacity: 1;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -307,28 +273,140 @@ p {
   }
 }
 
-
-
 .assistant,
 .user {
   border-radius: 16px;
   padding: 10px 16px;
   max-width: 85%;
-  font-weight: 500;
-  font-size: 19px;
+  font-weight: 400;
+  font-size: 16px;
   line-height: 1.4em;
-  box-Shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  /* Poprawka: box-shadow z myślnikiem */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .user {
-  background: #fafafa;
-  color: #000;
+  background: #203351;
+  background: linear-gradient(135deg, #203351 0%, #18263d 100%);
+
+  color: #fafafa;
   align-self: flex-end;
 }
 
 .assistant {
-  background: #444;
+  background: #111;
+  background: linear-gradient(135deg, #232323 0%, #222 100%);
+
   color: #fafafa;
   align-self: flex-start;
+}
 
+/* Dla IonContent lub innego scrollowanego kontenera */
+ion-content {
+  /* Ukrycie scrollbarów w Firefox */
+  scrollbar-width: none;
+  scrollbar-base-color: transparent;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE 10+ */
+}
+
+/* Ukrycie scrollbarów w WebKit (Chrome, Safari, itd.) */
+ion-content::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  background: transparent !important;
+}
+
+ion-footer {
+  background-color: rgba(40, 40, 40, 0.8) !important;
+}
+
+
+/* This sets the CSS variables for the rose color */
+:root {
+  --ion-color-rose: #007bff2f;
+  --ion-color-rose-rgb: transparent;
+  --ion-color-rose-contrast: #ffffff;
+  --ion-color-rose-contrast-rgb: 255, 255, 255;
+  --ion-color-rose-shade: #73153b;
+  --ion-color-rose-tint: #8f2f56;
+}
+
+.ion-color-rose {
+  --background: transparent;
+  --ion-color-base: var(--ion-color-rose);
+  --ion-color-base-rgb: var(--ion-color-rose-rgb);
+  --ion-color-contrast: var(--ion-color-rose-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-rose-contrast-rgb);
+  --ion-color-shade: var(--ion-color-rose-shade);
+  --ion-color-tint: var(--ion-color-rose-tint);
+  --background-rgb: var(--ion-background-color)
+}
+
+
+ion-calendar {
+  --weekdays-color: red;
+  /* Zmienia kolor nazw dni tygodnia */
+  --weekdays-font-size: 14px;
+  /* Zmienia rozmiar czcionki */
+  --weekdays-text-transform: uppercase;
+  /* Duże litery */
+}
+
+/* Ogólny styl dla wszystkich dni */
+ion-datetime::part(calendar-day) {
+  color: #ccc;
+  font-size: 15px;
+  border-radius: 15px;
+
+  /* Kolor tekstu */
+  /* Tło */
+}
+
+
+/* Styl dla dzisiejszego dnia */
+ion-datetime::part(calendar-day today) {
+  color: #fff;
+  background: linear-gradient(135deg, #232323 0%, #222 100%);
+}
+
+/* Styl dla wybranego dnia */
+ion-datetime::part(calendar-day active) {
+  color: #fff;
+  background: #007bff2f;
+  border-radius: 15px;
+  border: 2px solid #007bff2f;
+  /*linear-gradient(135deg, #007bff8f 0%, #007bff2f 100%);*/
+}
+
+/* Styl dla dni nieaktywnych (np. spoza bieżącego miesiąca) */
+ion-datetime::part(calendar-day disabled) {
+  color: #ccc;
+}
+
+.no-bounce {
+  overscroll-behavior: none !important;
+  /* Wyłącza efekt pull-to-refresh/overscroll. */
+  -webkit-overflow-scrolling: auto !important;
+  /* Wyłącza native bounce na iOS. */
+}
+
+ion-button {
+  box-shadow: 0 6px 10px 0 rgba(0, 0, 0, 0.1),
+    0 1px 18px 0 rgba(0, 0, 0, 0.12),
+    0 3px 5px -1px rgba(0, 0, 0, 0.14);
+  border-radius: 16px;
+}
+
+html,
+body,
+.ion-page {
+  -webkit-user-select: none;
+  /* Wyłącza zaznaczanie tekstu w Safari/Chrome Mobile */
+  -webkit-touch-callout: none;
+  /* Wyłącza podpowiedź copy/paste w iOS Safari */
+  user-select: none;
+  /* Wyłącza zaznaczanie w nowoczesnych przeglądarkach */
 }

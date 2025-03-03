@@ -64,7 +64,12 @@ export const Home: React.FC = () => {
     // }, []);
 
     if (model.user.type === "fetching") return <LoadingScreen />;
-    if (model.user.type !== "fetched") return <Auth />;
+    if (model.user.type !== "fetched")
+        return (
+            <div id="container">
+                <Auth />
+            </div>
+        );
     if (model.entriesMapLoader.type !== "fetched") return <LoadingScreen />;
 
     return (

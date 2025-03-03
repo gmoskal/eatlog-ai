@@ -6,11 +6,14 @@ type AnimatedBoxProps = {
     openHeightPx: number;
     isOpen: boolean;
     animateOpacity?: boolean;
+    bg?: string;
 };
 
 export const AnimatedBox = (p: PropsWithChildren<AnimatedBoxProps>) => {
     const springStyles = useSpring({
         height: p.isOpen ? p.openHeightPx : p.closeHeightPx,
+        background: p.bg,
+
         opacity: p.animateOpacity ? (p.isOpen ? 1 : 0) : 1,
         config: {
             tension: 200, // "sztywność" sprężyny
@@ -27,6 +30,8 @@ export const AnimatedBox = (p: PropsWithChildren<AnimatedBoxProps>) => {
                 display: "flex",
                 alignItems: "center",
                 flexDirection: "column",
+                borderRadius: "16px",
+
                 overflow: "hidden",
                 left: 0,
             }}
