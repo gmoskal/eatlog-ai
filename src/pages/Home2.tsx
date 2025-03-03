@@ -7,10 +7,11 @@ import {
     IonDatetime,
 } from "@ionic/react";
 import { FoodDialog } from "../components/FoodDialog";
-import { FoodList } from "../components/FoodList";
 import { useModel } from "../model";
 import { AnimatedBox } from "../components/AnimatedBox";
-import { PlusIcon } from "../components/ExtraButton";
+import { ArrowIcon, PlusIcon } from "../components/ExtraButton";
+import { Kcal } from "../components/FoodLogCard";
+import { FoodList } from "../components/FoodList";
 
 const useHomeVM = () => {
     const model = useModel();
@@ -43,7 +44,13 @@ function Home() {
     return (
         <IonPage ref={page}>
             <IonContent fullscreen>
-                <div style={{ padding: 16 }}>
+                <div
+                    style={{
+                        padding: 16,
+                        display: "flex",
+                        flexDirection: "column",
+                    }}
+                >
                     <AnimatedBox
                         openHeightPx={445}
                         closeHeightPx={58}
@@ -69,9 +76,16 @@ function Home() {
                                     display: "flex",
                                     flexDirection: "row",
                                     alignItems: "center",
-                                    justifyContent: "center",
+                                    justifyContent: "space-between",
                                     fontWeight: 700,
+                                    padding: 12,
                                     gap: 10,
+                                    transition: "all 0.26s linear",
+                                    transform: `scale(${
+                                        panel === "calendar" ? 0.95 : 1
+                                    })`,
+
+                                    opacity: panel === "calendar" ? 0.7 : 1,
                                 }}
                                 onClick={() =>
                                     setPanel(
@@ -81,7 +95,39 @@ function Home() {
                                     )
                                 }
                             >
-                                <div>{toTitle(model.selectedDate)}</div>
+                                <div
+                                    style={{
+                                        textAlign: "center",
+                                        minWidth: 120,
+                                        display: "flex",
+                                        flexDirection: "row",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        gap: 10,
+                                        padding: 10,
+                                        paddingLeft: 6,
+
+                                        borderRadius: 12,
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            transition: "all 0.2s linear",
+                                        }}
+                                    >
+                                        {toTitle(model.selectedDate)}
+                                    </div>
+                                    <div style={{ marginTop: 5 }}>
+                                        <ArrowIcon deg={panel === "calendar"} />
+                                    </div>
+                                </div>
+                                <div
+                                    style={{
+                                        justifySelf: "flex-end",
+                                    }}
+                                >
+                                    <Kcal v={model.totalKCal} />
+                                </div>
                             </div>
                             <div style={{ marginTop: 20 }}>
                                 <IonDatetime
@@ -105,13 +151,17 @@ function Home() {
                     </AnimatedBox>
 
                     <div
-                        style={{ marginTop: 20 }}
+                        style={{
+                            marginTop: 20,
+                            minHeight: 200,
+                        }}
                         onClick={() => {
                             if (panel === "calendar") setPanel("none");
                         }}
                     >
                         <FoodList
                             data={model.logs}
+                            onRemove={model.removeLog}
                             setData={model.setLogs}
                             collapsed={panel === "calendar"}
                         />

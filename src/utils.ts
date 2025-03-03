@@ -103,29 +103,30 @@ export function getCaloricColor({
 }: {
     value: number;
     goal: number;
-    colors: [string, string];
+    colors: [string, string, string];
 }): Pick<DateHighlight, "textColor" | "backgroundColor"> {
-    const lowerBound = 1 * goal;
-    const upperBound = 1.1 * goal;
+    const lowerBound = goal; // 1.0 * goal
+    const upperBound = 1.1 * goal; // 1.1 * goal
 
     let backgroundColor: string;
 
     if (value < lowerBound) {
-        // Zmniejszamy hue im bardziej poniżej 0.8 * goal
-        const deviation = (lowerBound - value) / lowerBound; // np. 0.5 = bardzo daleko
-        backgroundColor = shiftHue(colors[0], -deviation * 20); // Hue przesuwa się w stronę chłodniejszych barw
+        // For values below the goal, shift hue of colors[0] by a factor
+        const deviation = (lowerBound - value) / lowerBound;
+        backgroundColor = shiftHue(colors[0], -deviation * 20);
     } else if (value > upperBound) {
-        // Zwiększamy hue im bardziej powyżej 1.2 * goal
-        const deviation = (value - upperBound) / upperBound;
-        backgroundColor = shiftHue(colors[1], deviation * 60); // Hue przesuwa się w stronę cieplejszych barw
+        const t = Math.min((value - upperBound) / (1.5 * goal), 1);
+        backgroundColor = interpolateColor(colors[1], colors[2], t);
     } else {
-        // Normalna interpolacja koloru
+        // For values between lowerBound and upperBound, interpolate normally
         const t = (value - lowerBound) / (upperBound - lowerBound);
         backgroundColor = interpolateColor(colors[0], colors[1], t);
     }
 
+    const alpha = value < lowerBound ? 0.25 : 0.45;
+
     const [r, g, b] = hexToRgb(backgroundColor);
-    const bg = `rgba(${r},${g},${b},${value < lowerBound ? 0.07 : 0.49})`;
+    const bg = `rgba(${r},${g},${b},${goal < 400 ? 0.1 : alpha})`;
 
     return {
         textColor: "rgba(255,255,255,0.8)",

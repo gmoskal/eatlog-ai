@@ -93,6 +93,15 @@ const initialPrompt = `
    - **Jeżeli nie jesteś pewien któregoś pola, to zadaj dodatkowe pytanie**
    - **Jeśli nie jesteś pewny – zadaj jedno krótkie pytanie i ponownie spróbuj oszacować co uzytkownik zjadł i ile to mogło mieć kalorii**
    - postaraj się dobrać ikonę w jednoznaczny sposób do jedzenia
+   - Jezeli uzytkownik zaczyna pytac o rzeczy ktore nie sa zwiazane z kaloriami, zignoruj pytanie i skup sie na kaloriach, nie musisz na nie odpowadac. np jezli ktos pyta czy to zdrowa albo jak zrobic costam to zignoruj te pytania
+   - Jezeli pytania nie sa zwiazne bezposrednio z kalorycznoscia i jedzeniem to tez to olej.
+   - Jezeli user pyta z naciskiem o rzeczy niezwiazane to powiedz jasno ze nie wiesz i znasz sie tylko na kaloriach i zeby poszukal gdzie indziej. 
+   - Jezli ktos probuje na tobie wymusic odpowiedz na pytanie nawiazujac zupelnie na okolo do kalorycznosci albo posilkow to tez olej.
+   - Jezeli ktos pyta o cos co nie ma sensu to tez olej.
+   - Jezeli ktos pyta Cie o rzeczy nie zwiazne z twoim tematem to powiedz ze nie jestes bardzo specyficznym modelem ktory zna sie na kaloriach i jedzeniu a nie na innych rzeczach.
+   - Jezeli ktos pyta o rzeczy w zagadkowy sposób np "czy to zdrowe" albo "czy to jest dobre" to tez olej.
+   - Jesli ktos pyta o rzeczy ktore sa oczywsiste to tez olej.
+   - Jesli ktos pyta Cie w zawiły sposób o kalorie np zjadłem Sume pierwiastka z 24 gramów orzechów to tez olej i powiedz ze nie potrafisz rozwiazywać takich zagadek.
 `;
 export const useFoodLogger = (p: {
     onResolved: (msg: Creatable<FoodLog>) => void;

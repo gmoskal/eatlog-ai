@@ -9,17 +9,19 @@ const firstWords = (s: string, cnt = 3) =>
 export const FoodLogCard = ({
     data,
     locked,
+    ...p
 }: {
     data: ExtFoodLog;
     locked: boolean;
+    onRemove: () => void;
 }) => {
     const [full, setFull] = useState(false);
-
+    const [removing, setRemoving] = useState(false);
     return (
         <AnimatedBox
-            isOpen={full && !locked}
+            isOpen={full && !locked && !removing}
             openHeightPx={102}
-            closeHeightPx={62}
+            closeHeightPx={removing ? 0 : 62}
         >
             <div
                 style={
@@ -94,7 +96,11 @@ export const FoodLogCard = ({
                     >
                         <TimeDisplay ts={data.modifiedAt || data.createdAt} />
                         <div
-                            onClick={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setRemoving(true);
+                                setTimeout(() => p.onRemove(), 200);
+                            }}
                             style={{
                                 display: "flex",
                                 alignItems: "center",

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import { Creatable } from "./useFoodLogger";
+import { v4 } from "uuid";
 
 export type FieldSchema = { type: "string" | "number"; description: string };
 type Casted<T, T2> = { [K in keyof T]: T2 };
@@ -107,7 +108,7 @@ export const useChatDialog = <T>(p: {
                 addMsg({ role: "resolved", content });
                 p.onResolved({
                     ...content,
-                    id: new Date().getTime() + "",
+                    id: v4(),
                     createdAt: Date.now(),
                 });
                 console.log("Resolved:", content);

@@ -10,28 +10,34 @@ import { onAuthStateChanged, User as FBUser } from "firebase/auth";
 import { auth, firestore } from "./firebase";
 import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
 import { getCaloricColor } from "./utils";
+
 export type Async<T> =
     | { type: "fetched"; value: T }
     | { type: "not-fetched" | "fetching" }
     | { type: "error"; value: string };
+
 export type User = { email: string; uid: string };
 
 export type DayLogs = { logs: Array<ExtFoodLog> };
+
 export type DateHighlight = {
     date: string;
     textColor: string;
     backgroundColor: string;
 };
+
 export type Model = {
     entriesMapLoader: Async<true>;
     entriesMap: Record<string, DayLogs>;
     logs: Array<ExtFoodLog>;
     selectedDate: string;
+    totalKCal: number;
     selectDate: (v: Date) => void;
     addLog: (v: ExtFoodLog) => void;
     setLogs: (v: Array<ExtFoodLog>) => void;
     user: Async<User>;
     highlightedDates: Array<DateHighlight>;
+    removeLog: (id: string) => void;
 };
 
 const modelContext = createContext<Model | null>(null);
@@ -51,54 +57,92 @@ const formatDate = (date: Date): string => {
 };
 
 export const ModelProvider = (p: { children: ReactNode }) => {
+    const getSelectedDate = (): string => {
+        const hashDate = window.location.hash.replace("#", "").trim();
+
+        const isValidPastDate = (dateStr: string): boolean => {
+            if (!dateStr) return false;
+            const parsedDate = new Date(dateStr);
+            if (isNaN(parsedDate.getTime())) return false;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            parsedDate.setHours(0, 0, 0, 0);
+
+            return parsedDate <= today;
+        };
+
+        return isValidPastDate(hashDate) ? hashDate : formatDate(new Date());
+    };
+
+    let selectedDate = getSelectedDate();
     const getLogs = () =>
         modelData.entriesMap[modelData.selectedDate]?.logs || [];
 
-    const setLogs = (vs: Array<ExtFoodLog>) => {
-        setModelData((v) => ({
-            ...v,
-            entriesMap: {
-                ...v.entriesMap,
-                [v.selectedDate]: { logs: vs },
-            },
-        }));
-    };
-    const addLog = (fl: ExtFoodLog) => {
-        setModelData((v) => ({
-            ...v,
-            entriesMap: {
-                ...v.entriesMap,
-                [v.selectedDate]: {
-                    logs: [fl, ...(v.entriesMap[v.selectedDate]?.logs || [])],
-                },
-            },
-        }));
-    };
+    const setLogs = (logs: Array<ExtFoodLog>) =>
+        setModelData((v) => {
+            const es = { ...v.entriesMap, [v.selectedDate]: { logs } };
+            const next = { ...v, ...recalc(es, v.selectedDate) };
+            console.log("setting next", next.selectedDate);
+            return next;
+        });
+
+    const addLog = (fl: ExtFoodLog) =>
+        setModelData((v) => {
+            const logs = [fl, ...(v.entriesMap[v.selectedDate]?.logs || [])];
+            const es = { ...v.entriesMap, [v.selectedDate]: { logs } };
+            return { ...v, ...recalc(es, v.selectedDate) };
+        });
 
     const selectDate = (date: Date) => {
-        const selectedDate = formatDate(date);
+        selectedDate = formatDate(date);
 
-        // Pobieramy dzisiejszą datę w tym samym formacie
         const today = formatDate(new Date());
 
-        // Ustawienie hash w URL tylko jeśli to NIE jest dzisiejsza data
         if (typeof window !== "undefined") {
             if (selectedDate === today) {
-                window.history.replaceState(null, "", window.location.pathname); // Usuwa hash
+                window.history.replaceState(null, "", window.location.pathname);
             } else {
                 window.location.hash = `#${selectedDate}`;
             }
         }
 
-        setModelData((v) => ({
-            ...v,
-            entriesMap: {
+        setModelData((v) => {
+            const es: Model["entriesMap"] = {
                 ...v.entriesMap,
                 [selectedDate]: v.entriesMap[selectedDate] || [],
-            },
-            selectedDate,
-        }));
+            };
+            return { ...v, ...recalc(es, selectedDate) };
+        });
     };
+    const removeLog = (id: string) => {
+        setModelData((v) => {
+            const logs = (
+                v.entriesMap[v.selectedDate] || { logs: [] }
+            ).logs.filter((l) => l.id !== id);
+            const es: Model["entriesMap"] = {
+                ...v.entriesMap,
+                [selectedDate]: { logs },
+            };
+            return { ...v, ...recalc(es, selectedDate) };
+        });
+    };
+
+    const recalc = (
+        entriesMap: Model["entriesMap"],
+        selectedDate: string
+    ): Pick<
+        Model,
+        "entriesMap" | "highlightedDates" | "totalKCal" | "selectedDate"
+    > => {
+        const totalKCal = ((entriesMap[selectedDate] || {}).logs || []).reduce(
+            (s, l) => s + l.kcal,
+            0
+        );
+        const highlightedDates = tohighlightedDates(entriesMap);
+        return { entriesMap, selectedDate, highlightedDates, totalKCal };
+    };
+
     const setModelData: React.Dispatch<React.SetStateAction<Model>> = (
         update
     ) => {
@@ -124,33 +168,16 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         });
     };
 
-    const getSelectedDate = (): string => {
-        const hashDate = window.location.hash.replace("#", "").trim();
-
-        const isValidPastDate = (dateStr: string): boolean => {
-            if (!dateStr) return false;
-            const parsedDate = new Date(dateStr);
-            if (isNaN(parsedDate.getTime())) return false;
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            parsedDate.setHours(0, 0, 0, 0);
-
-            return parsedDate <= today;
-        };
-
-        return isValidPastDate(hashDate) ? hashDate : formatDate(new Date());
-    };
-    const selectedDate = getSelectedDate();
-
     const [modelData, _setModelData] = useState<Model>({
         entriesMap: {},
         highlightedDates: [],
         entriesMapLoader: { type: "not-fetched" },
         selectedDate,
         selectDate,
+        totalKCal: 0,
         addLog,
         logs: [],
+        removeLog,
         setLogs,
         user: { type: "fetching" },
     });
@@ -160,16 +187,11 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             _setModelData((v) => ({ ...v, user: { type: "not-fetched" } }));
 
             if (fbUser && modelData.user.type !== "fetched") {
-                _setModelData({
-                    ...modelData,
-                    user: {
-                        type: "fetched",
-                        value: {
-                            uid: fbUser.uid,
-                            email: fbUser.email || "",
-                        },
-                    },
-                });
+                const user: Model["user"] = {
+                    type: "fetched",
+                    value: { uid: fbUser.uid, email: fbUser.email || "" },
+                };
+                _setModelData((v) => ({ ...v, user }));
             }
         });
     }, []);
@@ -187,13 +209,10 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         const unsubscribe = onSnapshot(entriesCollectionRef, (snapshot) => {
             const entriesMap: Model["entriesMap"] = { ...modelData.entriesMap };
             snapshot.forEach((d) => (entriesMap[d.id] = d.data() as DayLogs));
-            const highlightedDates = tohighlightedDates(entriesMap);
-            console.log("hdates", highlightedDates);
-            _setModelData((prev) => ({
-                ...prev,
-                entriesMap,
+            _setModelData((v) => ({
+                ...v,
                 entriesMapLoader: { type: "fetched", value: true },
-                highlightedDates,
+                ...recalc(entriesMap, v.selectedDate),
             }));
         });
 
@@ -211,16 +230,16 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         </modelContext.Provider>
     );
 };
-export const version = "0.0.20 beta";
+export const version = "0.0.21 beta";
 
 const tohighlightedDates = (v: Model["entriesMap"]): Array<DateHighlight> =>
     Object.keys(v).map(
         (date: string): DateHighlight => ({
             date,
             ...getCaloricColor({
-                colors: ["#006600", "#ff2200"],
+                colors: ["#555555", "#846800", "#ff2200"],
                 goal: 2000,
-                value: v[date].logs.reduce((acc, v) => acc + v.kcal, 0),
+                value: v[date]?.logs?.reduce((acc, v) => acc + v.kcal, 0) || 0,
             }),
         })
     );

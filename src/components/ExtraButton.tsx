@@ -1,7 +1,7 @@
 import { CSSProperties, PropsWithChildren } from "react";
 import { useSpring, animated } from "react-spring";
 import { IonIcon } from "@ionic/react";
-import { addOutline } from "ionicons/icons";
+import { addOutline, chevronDownOutline } from "ionicons/icons";
 
 export const PlusIcon = (p: { deg?: boolean; style?: CSSProperties }) => {
     // Animujemy `rotate` od 0 do 45 stopni
@@ -18,6 +18,37 @@ export const PlusIcon = (p: { deg?: boolean; style?: CSSProperties }) => {
                 icon={addOutline}
                 style={{
                     fontSize: "32px",
+                    color: "var(--ion-color-primary-contrast)",
+                }}
+            />
+        </animated.div>
+    );
+};
+
+export const ArrowIcon = (p: {
+    deg?: boolean;
+    style?: React.CSSProperties;
+}) => {
+    const springStyles = useSpring({
+        transform: `rotate(${p.deg ? 180 : 0}deg)`,
+        config: { tension: 200, friction: 15 },
+    });
+
+    return (
+        <animated.div
+            style={{
+                display: "inline-block",
+                width: 24,
+                height: 24,
+                transformOrigin: "50% 50%",
+                ...springStyles,
+                ...p.style,
+            }}
+        >
+            <IonIcon
+                icon={chevronDownOutline}
+                style={{
+                    fontSize: "23px",
                     color: "var(--ion-color-primary-contrast)",
                 }}
             />

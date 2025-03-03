@@ -6,11 +6,12 @@ import {
     DropResult,
 } from "@hello-pangea/dnd";
 import { ExtFoodLog } from "../useFoodLogger";
-import { FoodLogCard, Kcal } from "./FoodLogCard";
+import { FoodLogCard } from "./FoodLogCard";
 
 type FoodListProps = {
     data: Array<ExtFoodLog>;
     setData: (v: Array<ExtFoodLog>) => void;
+    onRemove: (id: string) => void;
     collapsed?: boolean;
 };
 
@@ -20,8 +21,6 @@ export const FoodList = (p: FoodListProps) => {
     useEffect(() => {
         setFoodData(p.data);
     }, [p.data]);
-
-    const total = foodData.reduce((acc, l) => acc + l.kcal, 0);
 
     const onDragEnd = (result: DropResult) => {
         if (!result.destination) return;
@@ -134,6 +133,9 @@ export const FoodList = (p: FoodListProps) => {
                                             >
                                                 <FoodLogCard
                                                     data={e}
+                                                    onRemove={() =>
+                                                        p.onRemove(e.id)
+                                                    }
                                                     locked={Boolean(
                                                         p.collapsed
                                                     )}
@@ -159,24 +161,6 @@ export const FoodList = (p: FoodListProps) => {
                     )}
                 </Droppable>
             </DragDropContext>
-            {total > 0 && (
-                <div
-                    style={{
-                        paddingRight: 16,
-                        // marginTop: "14px",
-                        marginTop: p.collapsed ? -60 : 14,
-                        position: "relative",
-                        top: p.collapsed ? -62 : 0,
-                        alignItems: "flex-end",
-                        justifyContent: "flex-end",
-                        display: "flex",
-                        right: 0,
-                        width: "100%",
-                    }}
-                >
-                    <Kcal v={total} />
-                </div>
-            )}
         </div>
     );
 };
