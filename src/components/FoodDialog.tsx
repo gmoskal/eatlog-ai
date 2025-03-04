@@ -114,25 +114,27 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                             flexDirection: "column",
                         }}
                     >
-                        <div
-                            style={{
-                                width: "100%",
-                                paddingTop: 30,
-                                height: 80,
-                                overflow: "hidden",
-                            }}
-                        >
-                            <FoodList
-                                data={model.logs}
-                                setData={model.setLogs}
-                                collapsed
-                                onRemove={() => null}
-                            />
-                        </div>
+                        {model.logs.length && (
+                            <div
+                                style={{
+                                    width: "100%",
+                                    paddingTop: 30,
+                                    height: 80,
+                                    overflow: "hidden",
+                                }}
+                            >
+                                <FoodList
+                                    data={model.logs}
+                                    setData={model.setLogs}
+                                    collapsed
+                                    onRemove={() => null}
+                                />
+                            </div>
+                        )}
                         <div style={{}}>
                             <Messages data={logger.messages} />
                         </div>
-                        <IonToast
+                        {/* <IonToast
                             position="top"
                             positionAnchor="header"
                             className="my-toast"
@@ -151,7 +153,7 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                                     icon: trashOutline,
                                 },
                             ]}
-                        />
+                        /> */}
                     </div>
                     <div
                         style={{

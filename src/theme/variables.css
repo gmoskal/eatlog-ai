@@ -367,6 +367,7 @@ ion-datetime::part(calendar-day) {
   color: #ccc;
   font-size: 15px;
   border-radius: 15px;
+  border: 2px solid rgba(252, 252, 252, 0);
 
   /* Kolor tekstu */
   /* Tło */
@@ -375,25 +376,28 @@ ion-datetime::part(calendar-day) {
 
 /* Styl dla dzisiejszego dnia */
 ion-datetime::part(calendar-day today) {
-  color: #fff;
-  background: transparent
-    /* border: 2px solid #007bff2f; */
+  background: transparent;
+  border: 2px solid rgba(252, 252, 252, 0.2);
 
 }
 
 /* Styl dla wybranego dnia */
 ion-datetime::part(calendar-day active) {
-  color: #fff;
   /* background: #007bff2f; */
   /* background: "none"; */
-  border-radius: 15px;
-  border: 2px solid rgba(252, 252, 252, 0.3);
+  color: #ccc;
+  transition: all 0.1s linear;
+  background: transparent;
+  border: 2px solid rgba(252, 252, 252, 0.2);
   /*linear-gradient(135deg, #007bff8f 0%, #007bff2f 100%);*/
 }
 
 /* Styl dla dni nieaktywnych (np. spoza bieżącego miesiąca) */
 ion-datetime::part(calendar-day disabled) {
   color: #ccc;
+  font-size: 15px;
+  border-radius: 15px;
+  border: 2px solid rgba(252, 252, 252, 0);
 }
 
 .no-bounce {
@@ -453,10 +457,45 @@ ion-page {
 ion-content {
   --ion-background-color: #000 !important;
   margin-top: env(safe-area-inset-top);
+  max-height: 99vh;
+  overflow: scroll;
 }
 
 ion-page,
 ion-content {
   --ion-background-color: #000 !important;
   background-color: #000 !important;
+}
+
+ion-range {
+  transition: all 0.3s linear;
+  --bar-background: rgba(255, 255, 255, 0.1);
+}
+
+ion-range::part(pin) {
+  color: white;
+  font-weight: 900;
+  width: 90px;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: black;
+}
+
+::-webkit-scrollbar-thumb {
+  background: black;
+  border-radius: 6px;
+  border: 2px solid black;
+  /* Zapewnia jednolity wygląd */
+}
+
+/* Dla Firefoxa */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: black black;
 }

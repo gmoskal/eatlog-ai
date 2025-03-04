@@ -47,7 +47,7 @@ export const useRecorderDesktop = (p: { onText: (v: string) => void }) => {
 
     const startRecording = async () => {
         console.log("start recording", startPromiseRef.current);
-        if (startPromiseRef.current !== null) await stopRecording();
+        // if (startPromiseRef.current !== null) await stopRecording();
         startPromiseRef.current = new Promise(async (resolve, reject) => {
             try {
                 const microphone = await navigator.mediaDevices.getUserMedia({

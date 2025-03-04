@@ -1,7 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { IonApp, setupIonicReact } from "@ionic/react";
-import Home from "./pages/Home2";
+import Home from "./pages/Home";
 import { ModelProvider, useModel } from "./model";
 
 import "@ionic/react/css/core.css";

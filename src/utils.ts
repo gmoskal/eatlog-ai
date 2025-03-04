@@ -1,36 +1,78 @@
-import { DateHighlight } from "./model";
+// Pomocnicze funkcje do konwersji kolorów
 
-const shiftHue = (hex: string, shift: number) => {
-    const hexToHsl = (hex: string) => {
-        const [r, g, b] = hex.match(/\w\w/g)!.map((x) => parseInt(x, 16) / 255);
-        const max = Math.max(r, g, b),
-            min = Math.min(r, g, b);
-        let h = 0,
-            s;
-        const l = (max + min) / 2;
-        if (max !== min) {
-            const d = max - min;
-            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-            switch (max) {
-                case r:
-                    h = (g - b) / d + (g < b ? 6 : 0);
-                    break;
-                case g:
-                    h = (b - r) / d + 2;
-                    break;
-                case b:
-                    h = (r - g) / d + 4;
-                    break;
-            }
-            h *= 60;
-        } else {
-            s = 0;
-        }
-        return [h, s, l];
+/**
+ * Zamienia kolor w formacie hex (np. "#fcaab1") na obiekt RGB.
+ */
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+    hex = hex.replace("#", "");
+    if (hex.length === 3) {
+        // Rozszerzamy skrócony zapis, np. "abc" -> "aabbcc"
+        hex = hex
+            .split("")
+            .map((c) => c + c)
+            .join("");
+    }
+    const num = parseInt(hex, 16);
+    return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255,
     };
+}
 
-    const hslToHex = (h: number, s: number, l: number) => {
-        const hue2rgb = (p: number, q: number, t: number) => {
+/**
+ * Zamienia RGB na HSL.
+ */
+function rgbToHsl(
+    r: number,
+    g: number,
+    b: number
+): { h: number; s: number; l: number } {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const max = Math.max(r, g, b),
+        min = Math.min(r, g, b);
+    let h = 0,
+        s = 0;
+    const l = (max + min) / 2;
+
+    if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+            case r:
+                h = (g - b) / d + (g < b ? 6 : 0);
+                break;
+            case g:
+                h = (b - r) / d + 2;
+                break;
+            case b:
+                h = (r - g) / d + 4;
+                break;
+        }
+        h /= 6;
+    }
+    return { h: h * 360, s: s * 100, l: l * 100 };
+}
+
+/**
+ * Zamienia HSL na RGB.
+ */
+function hslToRgb(
+    h: number,
+    s: number,
+    l: number
+): { r: number; g: number; b: number } {
+    h /= 360;
+    s /= 100;
+    l /= 100;
+    let r: number, g: number, b: number;
+
+    if (s === 0) {
+        r = g = b = l; // brak nasycenia, kolor szary
+    } else {
+        const hue2rgb = (p: number, q: number, t: number): number => {
             if (t < 0) t += 1;
             if (t > 1) t -= 1;
             if (t < 1 / 6) return p + (q - p) * 6 * t;
@@ -38,101 +80,174 @@ const shiftHue = (hex: string, shift: number) => {
             if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
             return p;
         };
-
-        const lNormalized = Math.min(1, Math.max(0, l));
-        const sNormalized = Math.min(1, Math.max(0, s));
-
-        h = ((h % 360) + 360) % 360; // Ensure h is positive
-        h /= 360;
-
-        let r, g, b;
-        if (sNormalized === 0) {
-            r = g = b = lNormalized;
-        } else {
-            const q =
-                lNormalized < 0.5
-                    ? lNormalized * (1 + sNormalized)
-                    : lNormalized + sNormalized - lNormalized * sNormalized;
-            const p = 2 * lNormalized - q;
-            r = hue2rgb(p, q, h + 1 / 3);
-            g = hue2rgb(p, q, h);
-            b = hue2rgb(p, q, h - 1 / 3);
-        }
-
-        return (
-            "#" +
-            [r, g, b]
-                .map((x) =>
-                    Math.round(x * 255)
-                        .toString(16)
-                        .padStart(2, "0")
-                )
-                .join("")
-                .toUpperCase()
-        );
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1 / 3);
+        g = hue2rgb(p, q, h);
+        b = hue2rgb(p, q, h - 1 / 3);
+    }
+    return {
+        r: Math.round(r * 255),
+        g: Math.round(g * 255),
+        b: Math.round(b * 255),
     };
+}
 
-    const [h, s, l] = hexToHsl(hex);
-    return hslToHex(h + shift, s, l);
-};
+/**
+ * Interpolacja między dwoma kolorami w przestrzeni HSL.
+ * Uwaga: dla interpolacji hue stosujemy najkrótszą drogę (uwzględniając obrót koła).
+ */
+function interpolateHsl(
+    hsl1: { h: number; s: number; l: number },
+    hsl2: { h: number; s: number; l: number },
+    t: number
+): { h: number; s: number; l: number } {
+    // Uśredniamy kąt, uwzględniając obrót
+    let hDiff = hsl2.h - hsl1.h;
+    if (Math.abs(hDiff) > 180) {
+        hDiff = hDiff > 0 ? hDiff - 360 : hDiff + 360;
+    }
+    const h = (hsl1.h + hDiff * t + 360) % 360;
+    const s = hsl1.s + (hsl2.s - hsl1.s) * t;
+    const l = hsl1.l + (hsl2.l - hsl1.l) * t;
+    return { h, s, l };
+}
 
-const hexToRgb = (hex: string) =>
-    hex.match(/\w\w/g)!.map((x) => parseInt(x, 16));
+/**
+ * Zwraca kolor dla wartości <= goal.
+ * Kolor bazowy to colors[0]. Wartość value interpoluje nasycenie (od 0 do oryginalnego)
+ * oraz opacity (od 0 do 0.45).
+ */
+function getPreGoalColor(
+    value: number,
+    goal: number,
+    baseColor: string
+): string {
+    const { r, g, b } = hexToRgb(baseColor);
+    const hsl = rgbToHsl(r, g, b);
+    // t = 0 dla value <= 0, t = 1 dla value >= goal
+    const t = Math.max(0, Math.min(value, goal)) / goal;
+    const newS = hsl.s * t;
+    const opacity = t * 0.65;
+    const rgb = hslToRgb(hsl.h, newS, hsl.l);
+    return `rgba(${r},${g},${b},${opacity.toFixed(2)})`;
+}
 
-const rgbToHex = (r: number, g: number, b: number) =>
-    `#${((1 << 24) | (r << 16) | (g << 8) | b)
-        .toString(16)
-        .slice(1)
-        .toUpperCase()}`;
+/**
+ * Dla wartości value z zakresu [goal, goal + (colors.length - 1)*step]
+ * interpolujemy kolor między odpowiednimi elementami tablicy colors.
+ * Wynikowy opacity ustawiamy na 0.45.
+ */
+function getInterpolatedColor(
+    value: number,
+    goal: number,
+    step: number,
+    colors: string[]
+): string {
+    const segments = colors.length - 1;
+    // Wyznaczamy indeks segmentu (gwarantujemy, że segmentIndex <= segments - 1)
+    const segmentIndex = Math.min(
+        Math.floor((value - goal) / step),
+        segments - 1
+    );
+    const localT = (value - goal - segmentIndex * step) / step;
+    const color1 = colors[segmentIndex];
+    const color2 = colors[segmentIndex + 1];
+    const { r: r1, g: g1, b: b1 } = hexToRgb(color1);
+    const { r: r2, g: g2, b: b2 } = hexToRgb(color2);
+    const hsl1 = rgbToHsl(r1, g1, b1);
+    const hsl2 = rgbToHsl(r2, g2, b2);
+    const interpolatedHsl = interpolateHsl(hsl1, hsl2, localT);
+    const rgb = hslToRgb(
+        interpolatedHsl.h,
+        interpolatedHsl.s,
+        interpolatedHsl.l
+    );
+    return `rgba(${rgb.r},${rgb.g},${rgb.b},0.95)`;
+}
 
-const interpolateColor = (color1: string, color2: string, t: number) => {
-    const [r1, g1, b1] = hexToRgb(color1);
-    const [r2, g2, b2] = hexToRgb(color2);
+/**
+ * Dla wartości value > goal + (colors.length - 1)*step.
+ * Jeśli saturationIncrease jest true, zwiększamy nasycenie ostatniego koloru (colors[colors.length-1])
+ * aż do maksimum (100) w przestrzeni HSL, w przeciwnym przypadku zwracamy ostatni kolor.
+ */
+function getSaturationIncreasedColor(
+    value: number,
+    goal: number,
+    step: number,
+    colors: string[],
+    saturationIncrease: boolean
+): string {
+    const lastColor = colors[colors.length - 1];
+    const { r, g, b } = hexToRgb(lastColor);
+    const hsl = rgbToHsl(r, g, b);
+    if (!saturationIncrease) {
+        const rgbFixed = hslToRgb(hsl.h, hsl.s, hsl.l);
+        return `rgba(${rgbFixed.r},${rgbFixed.g},${rgbFixed.b},0.45)`;
+    }
+    const extra = value - (goal + (colors.length - 1) * step);
+    // Załóżmy, że przy dodatkowej wartości równiej "step" osiągamy maksymalne nasycenie (100%)
+    const factor = Math.min(extra / step, 1);
+    const newS = hsl.s + (100 - hsl.s) * factor;
+    const rgbNew = hslToRgb(hsl.h, newS, hsl.l);
+    return `rgba(${rgbNew.r},${rgbNew.g},${rgbNew.b},0.45)`;
+}
 
-    const r = Math.round(r1 + (r2 - r1) * t);
-    const g = Math.round(g1 + (g2 - g1) * t);
-    const b = Math.round(b1 + (b2 - b1) * t);
-
-    return rgbToHex(r, g, b);
-};
-
-export function getCaloricColor({
+/**
+ * Główna funkcja getColor.
+ * Zależnie od przekazanej wartości 'value' wykonuje:
+ *  - Dla value <= goal: progresywnie zwiększa nasycenie bazowego koloru colors[0]
+ *    oraz opacity (0 dla value<=0, 0.45 dla value == goal).
+ *  - Dla value > goal: interpoluje między kolejnymi kolorami z tablicy colors,
+ *    a powyżej ostatniego segmentu (opcjonalnie) zwiększa nasycenie ostatniego koloru.
+ */
+export function getColor({
     value,
     goal,
+    step,
     colors,
+    saturationIncrease = true,
 }: {
     value: number;
     goal: number;
-    colors: [string, string, string];
-}): Pick<DateHighlight, "textColor" | "backgroundColor"> {
-    const lowerBound = goal; // 1.0 * goal
-    const upperBound = 1.1 * goal; // 1.1 * goal
-
-    let backgroundColor: string;
-
-    if (value < lowerBound) {
-        // For values below the goal, shift hue of colors[0] by a factor
-        const deviation = (lowerBound - value) / lowerBound;
-        backgroundColor = shiftHue(colors[0], -deviation * 20);
-    } else if (value > upperBound) {
-        const t = Math.min((value - upperBound) / (1.5 * goal), 1);
-        backgroundColor = interpolateColor(colors[1], colors[2], t);
+    step: number;
+    colors: string[];
+    saturationIncrease?: boolean;
+}): string {
+    if (colors.length < 2) {
+        throw new Error(
+            "Tablica colors musi zawierać przynajmniej dwa elementy."
+        );
+    }
+    if (value <= goal) {
+        return getPreGoalColor(value, goal, colors[0]);
     } else {
-        // For values between lowerBound and upperBound, interpolate normally
-        const t = (value - lowerBound) / (upperBound - lowerBound);
-        backgroundColor = interpolateColor(colors[0], colors[1], t);
+        const maxInterpolated = goal + (colors.length - 1) * step;
+        if (value <= maxInterpolated) {
+            return getInterpolatedColor(value, goal, step, colors);
+        } else {
+            return getSaturationIncreasedColor(
+                value,
+                goal,
+                step,
+                colors,
+                saturationIncrease
+            );
+        }
+    }
+}
+export function changeOpacity(color: string, newOpacity: number): string {
+    // Wyrażenie regularne dopasowujące format rgba
+    const regex = /rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)/i;
+    const match = color.match(regex);
+
+    if (!match) {
+        throw new Error("Niepoprawny format koloru rgba.");
     }
 
-    const alpha = value < lowerBound ? 0.25 : 0.45;
+    const r = match[1];
+    const g = match[2];
+    const b = match[3];
 
-    const [r, g, b] = hexToRgb(backgroundColor);
-    const bg =
-        value < 100
-            ? "transparent"
-            : `rgba(${r},${g},${b},${value < 400 ? 0.1 : alpha})`;
-
-    return {
-        textColor: "rgba(255,255,255,0.8)",
-        backgroundColor: bg,
-    };
+    return `rgba(${r},${g},${b},${newOpacity})`;
 }

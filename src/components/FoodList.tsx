@@ -79,83 +79,73 @@ export const FoodList = (p: FoodListProps) => {
                                       }
                             }
                         >
-                            {foodData.length ? (
-                                foodData.map((e, i) => (
-                                    <Draggable
-                                        key={e.id}
-                                        draggableId={e.id.toString()}
-                                        index={i}
-                                    >
-                                        {(provided, snapshot) => (
-                                            <div
-                                                ref={provided.innerRef}
-                                                {...provided.draggableProps}
-                                                {...provided.dragHandleProps}
-                                                style={
-                                                    p.collapsed
-                                                        ? {
-                                                              position:
-                                                                  "absolute",
-                                                              left: `${
-                                                                  i * 36
-                                                              }px`,
-                                                              top: 0,
-                                                              //   top: 0,
-                                                              width: "60px",
-                                                              height: "60px",
-                                                              overflow:
-                                                                  "hidden",
-                                                              transition:
-                                                                  "all 2.3s ease",
-                                                              opacity:
-                                                                  snapshot.isDragging
-                                                                      ? 0.29
-                                                                      : 1,
-                                                              zIndex: 1000 + i,
-                                                              ...provided
-                                                                  .draggableProps
-                                                                  .style,
-                                                          }
-                                                        : {
-                                                              userSelect:
-                                                                  "none",
-                                                              transition:
-                                                                  "all 2.3s ease",
-                                                              opacity:
-                                                                  snapshot.isDragging
-                                                                      ? 0.29
-                                                                      : 1,
-                                                              ...provided
-                                                                  .draggableProps
-                                                                  .style,
-                                                          }
-                                                }
-                                            >
-                                                <FoodLogCard
-                                                    data={e}
-                                                    onRemove={() =>
-                                                        p.onRemove(e.id)
-                                                    }
-                                                    locked={Boolean(
-                                                        p.collapsed
-                                                    )}
-                                                />
-                                            </div>
-                                        )}
-                                    </Draggable>
-                                ))
-                            ) : (
-                                <h2
-                                    style={{
-                                        fontSize: 40,
-                                        position: "relative",
-                                        top: -10,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    😋
-                                </h2>
-                            )}
+                            {foodData.length
+                                ? foodData.map((e, i) => (
+                                      <Draggable
+                                          key={e.id}
+                                          draggableId={e.id.toString()}
+                                          index={i}
+                                      >
+                                          {(provided, snapshot) => (
+                                              <div
+                                                  ref={provided.innerRef}
+                                                  {...provided.draggableProps}
+                                                  {...provided.dragHandleProps}
+                                                  style={
+                                                      p.collapsed
+                                                          ? {
+                                                                position:
+                                                                    "absolute",
+                                                                left: `${
+                                                                    i * 36
+                                                                }px`,
+                                                                top: 0,
+                                                                //   top: 0,
+                                                                width: "60px",
+                                                                height: "60px",
+                                                                overflow:
+                                                                    "hidden",
+                                                                transition:
+                                                                    "all 2.3s ease",
+                                                                opacity:
+                                                                    snapshot.isDragging
+                                                                        ? 0.29
+                                                                        : 1,
+                                                                zIndex:
+                                                                    1000 + i,
+                                                                ...provided
+                                                                    .draggableProps
+                                                                    .style,
+                                                            }
+                                                          : {
+                                                                userSelect:
+                                                                    "none",
+                                                                transition:
+                                                                    "all 2.3s ease",
+                                                                opacity:
+                                                                    snapshot.isDragging
+                                                                        ? 0.29
+                                                                        : 1,
+                                                                ...provided
+                                                                    .draggableProps
+                                                                    .style,
+                                                            }
+                                                  }
+                                              >
+                                                  <FoodLogCard
+                                                      data={e}
+                                                      onRemove={() =>
+                                                          p.onRemove(e.id)
+                                                      }
+                                                      locked={Boolean(
+                                                          p.collapsed
+                                                      )}
+                                                  />
+                                              </div>
+                                          )}
+                                      </Draggable>
+                                  ))
+                                : null}
                             {provided.placeholder}
                         </div>
                     )}

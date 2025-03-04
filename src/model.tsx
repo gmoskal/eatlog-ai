@@ -9,7 +9,8 @@ import { ExtFoodLog } from "./useFoodLogger";
 import { onAuthStateChanged, User as FBUser } from "firebase/auth";
 import { auth, firestore } from "./firebase";
 import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
-import { getCaloricColor } from "./utils";
+import { getColor } from "./utils";
+import { ChartData } from "./components/Chart";
 
 export type Async<T> =
     | { type: "fetched"; value: T }
@@ -33,11 +34,13 @@ export type Model = {
     selectedDate: string;
     totalKCal: number;
     selectDate: (v: Date) => void;
+    goal: number;
     addLog: (v: ExtFoodLog) => void;
     setLogs: (v: Array<ExtFoodLog>) => void;
     user: Async<User>;
     highlightedDates: Array<DateHighlight>;
     removeLog: (id: string) => void;
+    setGoal: (v: number) => void;
 };
 
 const modelContext = createContext<Model | null>(null);
@@ -54,6 +57,11 @@ const formatDate = (date: Date): string => {
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
+};
+
+const totalKCal = (v?: DayLogs) => {
+    if (!v) return 0;
+    return (v.logs || []).reduce((s, l) => s + l.kcal, 0);
 };
 
 export const ModelProvider = (p: { children: ReactNode }) => {
@@ -76,13 +84,21 @@ export const ModelProvider = (p: { children: ReactNode }) => {
     };
 
     let selectedDate = getSelectedDate();
+
     const getLogs = () =>
         modelData.entriesMap[modelData.selectedDate]?.logs || [];
 
     const setLogs = (logs: Array<ExtFoodLog>) =>
         setModelData((v) => {
             const es = { ...v.entriesMap, [v.selectedDate]: { logs } };
-            const next = { ...v, ...recalc(es, v.selectedDate) };
+            const next = {
+                ...v,
+                ...recalc({
+                    entriesMap: es,
+                    selectedDate: v.selectedDate,
+                    gaol: v.goal,
+                }),
+            };
             console.log("setting next", next.selectedDate);
             return next;
         });
@@ -91,7 +107,14 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         setModelData((v) => {
             const logs = [fl, ...(v.entriesMap[v.selectedDate]?.logs || [])];
             const es = { ...v.entriesMap, [v.selectedDate]: { logs } };
-            return { ...v, ...recalc(es, v.selectedDate) };
+            return {
+                ...v,
+                ...recalc({
+                    entriesMap: es,
+                    selectedDate: v.selectedDate,
+                    gaol: v.goal,
+                }),
+            };
         });
 
     const selectDate = (date: Date) => {
@@ -112,9 +135,17 @@ export const ModelProvider = (p: { children: ReactNode }) => {
                 ...v.entriesMap,
                 [selectedDate]: v.entriesMap[selectedDate] || [],
             };
-            return { ...v, ...recalc(es, selectedDate) };
+            return {
+                ...v,
+                ...recalc({
+                    entriesMap: es,
+                    selectedDate: v.selectedDate,
+                    gaol: v.goal,
+                }),
+            };
         });
     };
+
     const removeLog = (id: string) => {
         setModelData((v) => {
             const logs = (
@@ -124,23 +155,35 @@ export const ModelProvider = (p: { children: ReactNode }) => {
                 ...v.entriesMap,
                 [selectedDate]: { logs },
             };
-            return { ...v, ...recalc(es, selectedDate) };
+            return {
+                ...v,
+                ...recalc({
+                    entriesMap: es,
+                    selectedDate: v.selectedDate,
+                    gaol: v.goal,
+                }),
+            };
         });
     };
 
-    const recalc = (
-        entriesMap: Model["entriesMap"],
-        selectedDate: string
-    ): Pick<
+    const recalc = (p: {
+        entriesMap: Model["entriesMap"];
+        selectedDate: string;
+        gaol: number;
+    }): Pick<
         Model,
         "entriesMap" | "highlightedDates" | "totalKCal" | "selectedDate"
     > => {
-        const totalKCal = ((entriesMap[selectedDate] || {}).logs || []).reduce(
-            (s, l) => s + l.kcal,
-            0
-        );
-        const highlightedDates = tohighlightedDates(entriesMap);
-        return { entriesMap, selectedDate, highlightedDates, totalKCal };
+        const highlightedDates = tohighlightedDates({
+            entriesMap: p.entriesMap,
+            goal: p.gaol,
+        });
+        return {
+            entriesMap: p.entriesMap,
+            selectedDate,
+            highlightedDates,
+            totalKCal: totalKCal(p.entriesMap[selectedDate]),
+        };
     };
 
     const setModelData: React.Dispatch<React.SetStateAction<Model>> = (
@@ -150,7 +193,11 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             const newState =
                 typeof update === "function" ? update(prev) : update;
             setTimeout(async () => {
-                if (newState.user.type !== "fetched") return;
+                if (
+                    newState.user.type !== "fetched" ||
+                    !newState.entriesMap[newState.selectedDate]
+                )
+                    return;
                 const entryDocRef = doc(
                     firestore,
                     "users",
@@ -167,6 +214,7 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             return newState;
         });
     };
+    const setGoal = (goal: number) => _setModelData((v) => ({ ...v, goal }));
 
     const [modelData, _setModelData] = useState<Model>({
         entriesMap: {},
@@ -179,7 +227,9 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         logs: [],
         removeLog,
         setLogs,
+        goal: 2000,
         user: { type: "fetching" },
+        setGoal,
     });
 
     useEffect(() => {
@@ -212,7 +262,11 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             _setModelData((v) => ({
                 ...v,
                 entriesMapLoader: { type: "fetched", value: true },
-                ...recalc(entriesMap, v.selectedDate),
+                ...recalc({
+                    entriesMap,
+                    selectedDate: v.selectedDate,
+                    gaol: v.goal,
+                }),
             }));
         });
 
@@ -231,15 +285,80 @@ export const ModelProvider = (p: { children: ReactNode }) => {
     );
 };
 export const version = "0.0.21 beta";
+export const palette = [
+    "#304463",
+    "#7D8ABC",
+    "#640D5F",
+    "#EB5B00",
+    "#D91656",
+    "#FFB200",
+];
+export const getBgCol = (p: { goal: number; value: number }) => {
+    return getColor({
+        colors: palette,
+        step: 200,
+        saturationIncrease: false,
+        ...p,
+    });
+};
 
-const tohighlightedDates = (v: Model["entriesMap"]): Array<DateHighlight> =>
-    Object.keys(v).map(
+const tohighlightedDates = (
+    p: Pick<Model, "entriesMap" | "goal">
+): Array<DateHighlight> =>
+    Object.keys(p.entriesMap).map(
         (date: string): DateHighlight => ({
             date,
-            ...getCaloricColor({
-                colors: ["#555555", "#846800", "#ff2200"],
-                goal: 2000,
-                value: v[date]?.logs?.reduce((acc, v) => acc + v.kcal, 0) || 0,
+            textColor: "rgba(255,255,255,0.8)",
+            backgroundColor: getBgCol({
+                goal: p.goal,
+                value: totalKCal(p.entriesMap[date]),
             }),
         })
     );
+export const getDays = (
+    d: string,
+    weekStarts: "sunday" | "monday" = "sunday"
+): string[] => {
+    const date = new Date(d);
+    // dayOfWeek: 0 = niedziela, 1 = poniedziałek, 2 = wtorek, ..., 6 = sobota
+    const dayOfWeek = date.getDay();
+
+    // Obliczamy, ile dni cofnąć do początku tygodnia
+    const offset =
+        weekStarts === "sunday"
+            ? dayOfWeek // niedziela = 0
+            : (dayOfWeek + 6) % 7; // poniedziałek ma być 0 (z przesunięciem)
+
+    // Cofamy datę do początku tygodnia
+    date.setDate(date.getDate() - offset);
+
+    // Generujemy 7 dni od wyliczonego początku
+    return Array.from({ length: 7 }, (_, i) => {
+        const current = new Date(date);
+        current.setDate(current.getDate() + i);
+        return current.toISOString().split("T")[0];
+    });
+};
+
+export const getDaysData = (p: {
+    goal: number;
+    entriesMap: Model["entriesMap"];
+    selectedDate: string;
+    cnt: number;
+}) =>
+    getDays(p.selectedDate).map((k): ChartData => {
+        const value = totalKCal(p.entriesMap[k]);
+        return {
+            value,
+            label: toTitle(k),
+            color: getBgCol({ goal: p.goal, value }),
+            id: k,
+        };
+    });
+export const toTitle = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString(undefined, {
+        month: "long",
+        day: "2-digit",
+    });
+};
