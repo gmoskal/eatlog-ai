@@ -126,7 +126,10 @@ export function getCaloricColor({
     const alpha = value < lowerBound ? 0.25 : 0.45;
 
     const [r, g, b] = hexToRgb(backgroundColor);
-    const bg = `rgba(${r},${g},${b},${goal < 400 ? 0.1 : alpha})`;
+    const bg =
+        value < 100
+            ? "transparent"
+            : `rgba(${r},${g},${b},${value < 400 ? 0.1 : alpha})`;
 
     return {
         textColor: "rgba(255,255,255,0.8)",

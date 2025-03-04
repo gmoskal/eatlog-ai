@@ -90,7 +90,7 @@ ion-backdrop.backdrop-no-tappable {
   margin: 0 auto;
 
   padding: 12px;
-  margin-top: 25px;
+  margin-top: 125px;
   position: relative;
   font-family: "Open Sans", sans-serif;
   font-optical-sizing: auto;
@@ -166,13 +166,19 @@ p {
 }
 
 .my-toast {
-  --background: #222;
+  --background: rgba(34, 34, 34, 0.9);
   --color: #ffffff;
   --border-radius: 10px;
   --padding: 10px;
   font-size: 20px;
   font-weight: 600;
   text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.my-toast::part(button) {
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 4px;
 }
 
 .mic-container {
@@ -413,4 +419,44 @@ body,
   /* Wyłącza podpowiedź copy/paste w iOS Safari */
   user-select: none;
   /* Wyłącza zaznaczanie w nowoczesnych przeglądarkach */
+}
+
+html {
+  background-color: #000 !important;
+}
+
+body {
+  background-color: #000 !important;
+  color: #ffffff !important;
+  padding-top: env(safe-area-inset-top);
+}
+
+/* body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: env(safe-area-inset-top);
+  background-color: #000 !important;
+  z-index: 9999;
+}
+
+ion-content {
+  --ion-background-color: #000 !important;
+}
+*/
+ion-page {
+  background-color: #000 !important;
+}
+
+ion-content {
+  --ion-background-color: #000 !important;
+  margin-top: env(safe-area-inset-top);
+}
+
+ion-page,
+ion-content {
+  --ion-background-color: #000 !important;
+  background-color: #000 !important;
 }

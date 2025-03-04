@@ -18,7 +18,7 @@ import { Messages } from "../components/Messages";
 import { useModel } from "../model";
 import { useEffect, useRef, useState } from "react";
 import { Message } from "../useChatDialog";
-import { micOutline } from "ionicons/icons";
+import { micOutline, trashOutline } from "ionicons/icons";
 import { IonIcon } from "@ionic/react";
 import { FoodList } from "./FoodList";
 import { PlusIcon } from "./ExtraButton";
@@ -37,10 +37,11 @@ export function getRandomWords(minWords: number, maxWords: number): string {
 export const FoodDialog = (p: { onDismiss: () => void }) => {
     const containerRef = useRef<HTMLIonContentElement>(null);
     const model = useModel();
-
+    const [last, setLast] = useState<ExtFoodLog | null>(null);
     const onResolved = (v: ExtFoodLog) => {
         model.addLog(v);
-        setFoodToast(`Dodano ${v.name} ${v.emoji} ${v.kcal} kcal`);
+        setFoodToast(`${v.name} ${v.emoji} ${v.kcal} kcal`);
+        setLast(v);
     };
     const onMsg = (msg: Message<FoodLog>) => {
         // if (msg.role === "assistant") rec.textToSpeech(msg.content);
@@ -48,7 +49,7 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
     const logger = useFoodLogger({ onMsg, onResolved });
 
     const rec = useRecorderDesktop({ onText: logger.ask });
-
+    const [recording, setRecording] = useState(false);
     const [foodToast, setFoodToast] = useState<string>("");
     useEffect(() => {
         containerRef.current?.scrollToBottom(500);
@@ -132,19 +133,30 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                             <Messages data={logger.messages} />
                         </div>
                         <IonToast
-                            position="bottom"
+                            position="top"
                             positionAnchor="header"
                             className="my-toast"
                             isOpen={foodToast !== ""}
                             onDidDismiss={() => setFoodToast("")}
                             message={foodToast}
+                            swipeGesture="vertical"
                             duration={3000}
+                            buttons={[
+                                {
+                                    handler: () => {
+                                        if (!last) return;
+                                        model.removeLog(last.id);
+                                        setLast(null);
+                                    },
+                                    icon: trashOutline,
+                                },
+                            ]}
                         />
                     </div>
                     <div
                         style={{
                             position: "fixed",
-                            bottom: 8,
+                            bottom: 14,
                             right: 10,
                             zIndex: 100,
                             width: "100%",
@@ -160,23 +172,20 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                                 className={"mic-container"}
                                 onClick={() => {
                                     if (logger.isLoading) return;
-                                    if (rec.isRecording)
-                                        return rec.stopRecording();
-                                    else rec.startRecording();
-                                    // rec.speechToText(logger.ask);
-                                    // logger.addMsg({
-                                    //     role:
-                                    //         logger.messages.length % 2
-                                    //             ? "user"
-                                    //             : "assistant",
-                                    //     content: getRandomWords(6, 30),
-                                    // });
+                                    if (rec.isRecording || recording) {
+                                        rec.stopRecording();
+                                        setRecording(false);
+                                    } else {
+                                        setRecording(true);
+                                        rec.startRecording();
+                                    }
                                 }}
                                 style={{ marginBottom: 10 }}
+                                onContextMenu={(e) => e.preventDefault()}
                             >
                                 <div
                                     className={`circle  ${
-                                        rec.isRecording ? "active" : ""
+                                        recording ? "active" : ""
                                     }`}
                                 >
                                     <IonIcon

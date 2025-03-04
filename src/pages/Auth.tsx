@@ -62,24 +62,24 @@ export const Auth = () => {
     const [mode, setMode] = useState<AuthMode>("login");
     if (mode === "login")
         return (
-            <>
+            <div id="container">
                 <Login>
                     <p style={{ maxWidth: 200, textAlign: "center" }}>
                         No account? {"You may register "}
                         <a onClick={() => setMode("register")}>here</a>
                     </p>
                 </Login>
-            </>
+            </div>
         );
     if (mode === "register")
         return (
-            <>
+            <div id="container">
                 <Register>
                     <p style={{ maxWidth: 200, textAlign: "center" }}>
                         Already have an account? You may {"sign in "}
                         <a onClick={() => setMode("login")}>here</a>
                     </p>
                 </Register>
-            </>
+            </div>
         );
 };
