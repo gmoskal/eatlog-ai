@@ -48,7 +48,7 @@ function Home() {
                     }}
                     onTouchEnd={(e) => {
                         if (modal !== "none") return;
-                        return swipeProps.onTouchStart(e);
+                        return swipeProps.onTouchEnd(e);
                     }}
                 >
                     <div

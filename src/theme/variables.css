@@ -393,7 +393,7 @@ ion-datetime::part(calendar-day active) {
   color: #ccc;
   transition: all 0.1s linear;
   background: transparent;
-  border: 2px solid rgba(252, 252, 252, 0.2);
+  border: 2px solid rgb(255 152 0 / 95%);
   /*linear-gradient(135deg, #007bff8f 0%, #007bff2f 100%);*/
 }
 
@@ -440,21 +440,7 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
-/* body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: env(safe-area-inset-top);
-  background-color: #000 !important;
-  z-index: 9999;
-}
 
-ion-content {
-  --ion-background-color: #000 !important;
-}
-*/
 ion-page {
   background-color: #000 !important;
   position: relative;

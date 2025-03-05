@@ -90,11 +90,17 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                                 style={{
                                     width: "100%",
                                     paddingTop: 50,
-                                    height: 110,
+                                    height: 120,
                                     overflow: "hidden",
                                 }}
                             >
-                                <div style={{ fontWeight: 500, opacity: 0.8 }}>
+                                <div
+                                    style={{
+                                        fontWeight: 500,
+                                        opacity: 0.8,
+                                        paddingLeft: 16,
+                                    }}
+                                >
                                     {toTitle(model.selectedDate)}
                                 </div>
 
