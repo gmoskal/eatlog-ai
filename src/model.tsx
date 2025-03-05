@@ -27,7 +27,7 @@ export type DateHighlight = {
     backgroundColor: string;
 };
 
-export const version = "0.0.36 beta";
+export const version = "0.0.37 beta";
 
 export type Model = {
     entriesMapLoader: Async<true>;

@@ -458,13 +458,12 @@ ion-content {
 ion-page {
   background-color: #000 !important;
   position: relative;
+
 }
 
 ion-content {
   --ion-background-color: #000 !important;
   margin-top: env(safe-area-inset-top);
-  max-height: 99vh;
-  overflow: scroll;
 }
 
 ion-page,
@@ -472,6 +471,7 @@ ion-content {
   --ion-background-color: #000 !important;
   background-color: #000 !important;
 }
+
 
 ion-range {
   transition: all 0.3s linear;
@@ -490,18 +490,18 @@ ion-range::part(pin) {
 }
 
 ::-webkit-scrollbar-track {
-  background: black;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: black;
+  background: transparent;
   border-radius: 6px;
-  border: 2px solid black;
+  border: 2px solid transparent;
   /* Zapewnia jednolity wygląd */
 }
 
 /* Dla Firefoxa */
 * {
   scrollbar-width: thin;
-  scrollbar-color: black black;
+  scrollbar-color: transparent transparent;
 }

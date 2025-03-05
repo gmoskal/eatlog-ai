@@ -66,7 +66,7 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                 className="ion-padding no-bounce"
                 ref={containerRef}
                 fullscreen
-                style={{ "--background": "transparent" }} // ← Dodaj to
+                style={{ "--background": "rgba(15, 15, 15, 0.9)" }} // ← Dodaj to
             >
                 <div
                     style={{
@@ -76,7 +76,6 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                         marginTop: -52,
                         paddingBottom: 106,
                         position: "relative",
-                        background: "#0f0f0f",
                     }}
                 >
                     <div
@@ -107,9 +106,7 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                                 />
                             </div>
                         )}
-                        <div style={{}}>
-                            <Messages data={logger.messages} />
-                        </div>
+                        <Messages data={logger.messages} />
                     </div>
                     <div
                         style={{
