@@ -42,7 +42,14 @@ function Home() {
                 <IonContent
                     style={{ "--ion-background-color": "#000" }}
                     fullscreen
-                    {...swipeProps}
+                    onTouchStart={(e) => {
+                        if (modal !== "none") return;
+                        return swipeProps.onTouchStart(e);
+                    }}
+                    onTouchEnd={(e) => {
+                        if (modal !== "none") return;
+                        return swipeProps.onTouchStart(e);
+                    }}
                 >
                     <div
                         style={{

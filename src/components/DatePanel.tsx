@@ -195,7 +195,8 @@ export const DatePanel = (p: HomeVM) => {
                         style={{
                             justifySelf: "flex-end",
                             fontSize: "11px",
-
+                            width: "100%",
+                            textAlign: "right",
                             fontWeight: 500,
                             paddingRight: 26,
                             paddingBottom: 8,

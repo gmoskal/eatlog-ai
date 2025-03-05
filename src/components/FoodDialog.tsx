@@ -1,39 +1,22 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
     IonButton,
-    IonButtons,
     IonContent,
-    IonFooter,
     IonHeader,
-    IonModal,
-    IonPage,
     IonSpinner,
     IonTitle,
-    IonToast,
-    IonToolbar,
 } from "@ionic/react";
 import { ExtFoodLog, FoodLog, useFoodLogger } from "../useFoodLogger";
 import { useRecorderDesktop } from "../useRecorder";
 import { Messages } from "../components/Messages";
-import { useModel } from "../model";
+import { toTitle, useModel } from "../model";
 import { useEffect, useRef, useState } from "react";
 import { Message } from "../useChatDialog";
-import { micOutline, trashOutline } from "ionicons/icons";
+import { micOutline } from "ionicons/icons";
 import { IonIcon } from "@ionic/react";
 import { FoodList } from "./FoodList";
 import { PlusIcon } from "./ExtraButton";
-const lorem =
-    "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.";
-export function getRandomWords(minWords: number, maxWords: number): string {
-    const words = lorem.split(/\s+/);
 
-    const numWords =
-        Math.floor(Math.random() * (maxWords - minWords + 1)) + minWords;
-
-    const selectedWords = words.slice(0, numWords);
-
-    return selectedWords.join(" ");
-}
 export const FoodDialog = (p: { onDismiss: () => void }) => {
     const containerRef = useRef<HTMLIonContentElement>(null);
     const model = useModel();
@@ -74,14 +57,6 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                         alignItems: "center",
                     }}
                 >
-                    {/* <IonButtons slot="start">
-                        <IonButton
-                            style={{ "--color": "#eee", opacity: 0.9 }}
-                            onClick={p.onDismiss}
-                        >
-                            Cancel
-                        </IonButton>
-                    </IonButtons> */}
                     <IonTitle style={{ fontWeight: "900" }}>
                         Nowe jedzenie
                     </IonTitle>
@@ -91,9 +66,7 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                 className="ion-padding no-bounce"
                 ref={containerRef}
                 fullscreen
-                style={{
-                    "--background": "#0f0f0f",
-                }}
+                style={{ "--background": "transparent" }} // ← Dodaj to
             >
                 <div
                     style={{
@@ -104,7 +77,6 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                         paddingBottom: 106,
                         position: "relative",
                         background: "#0f0f0f",
-                        //"linear-gradient(135deg, #6928BB 0%, #ee2c39 25%, #dc217f 100%)",
                     }}
                 >
                     <div
@@ -118,11 +90,15 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                             <div
                                 style={{
                                     width: "100%",
-                                    paddingTop: 30,
-                                    height: 80,
+                                    paddingTop: 50,
+                                    height: 110,
                                     overflow: "hidden",
                                 }}
                             >
+                                <div style={{ fontWeight: 500, opacity: 0.8 }}>
+                                    {toTitle(model.selectedDate)}
+                                </div>
+
                                 <FoodList
                                     data={model.logs}
                                     setData={model.setLogs}
@@ -134,26 +110,6 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                         <div style={{}}>
                             <Messages data={logger.messages} />
                         </div>
-                        {/* <IonToast
-                            position="top"
-                            positionAnchor="header"
-                            className="my-toast"
-                            isOpen={foodToast !== ""}
-                            onDidDismiss={() => setFoodToast("")}
-                            message={foodToast}
-                            swipeGesture="vertical"
-                            duration={3000}
-                            buttons={[
-                                {
-                                    handler: () => {
-                                        if (!last) return;
-                                        model.removeLog(last.id);
-                                        setLast(null);
-                                    },
-                                    icon: trashOutline,
-                                },
-                            ]}
-                        /> */}
                     </div>
                     <div
                         style={{
