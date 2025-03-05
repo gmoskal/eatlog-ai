@@ -251,3 +251,33 @@ export function changeOpacity(color: string, newOpacity: number): string {
 
     return `rgba(${r},${g},${b},${newOpacity})`;
 }
+export function getDate(current: string, v: "next" | "prev"): string {
+    // Parsujemy datę z podanego stringa
+    const date = new Date(current);
+
+    // Sprawdzamy, czy data jest poprawna
+    if (isNaN(date.getTime())) {
+        throw new Error("Niepoprawny format daty. Użyj YYYY-MM-DD.");
+    }
+
+    // W zależności od wartości v, dodajemy lub odejmujemy jeden dzień
+    if (v === "next") {
+        date.setDate(date.getDate() + 1);
+    } else if (v === "prev") {
+        date.setDate(date.getDate() - 1);
+    }
+
+    // Przygotowujemy format YYYY-MM-DD
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // miesiące w JS zaczynają się od 0
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+export const formatDate = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+};

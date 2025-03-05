@@ -9,7 +9,7 @@ import { ExtFoodLog } from "./useFoodLogger";
 import { onAuthStateChanged, User as FBUser } from "firebase/auth";
 import { auth, firestore } from "./firebase";
 import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
-import { getColor } from "./utils";
+import { formatDate, getColor, getDate } from "./utils";
 import { ChartData } from "./components/Chart";
 
 export type Async<T> =
@@ -27,12 +27,15 @@ export type DateHighlight = {
     backgroundColor: string;
 };
 
+export const version = "0.0.36 beta";
+
 export type Model = {
     entriesMapLoader: Async<true>;
     entriesMap: Record<string, DayLogs>;
     logs: Array<ExtFoodLog>;
     selectedDate: string;
     totalKCal: number;
+    changeDate: (current: string, v: Date | "prev" | "next") => void;
     selectDate: (v: Date) => void;
     goal: number;
     addLog: (v: ExtFoodLog) => void;
@@ -50,13 +53,6 @@ export const useModel = () => {
     if (!context)
         throw new Error("useModel must be used within a ModelProvider");
     return context;
-};
-
-const formatDate = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
 };
 
 const totalKCal = (v?: DayLogs) => {
@@ -82,8 +78,6 @@ export const ModelProvider = (p: { children: ReactNode }) => {
 
         return isValidPastDate(hashDate) ? hashDate : formatDate(new Date());
     };
-
-    let selectedDate = getSelectedDate();
 
     const getLogs = () =>
         modelData.entriesMap[modelData.selectedDate]?.logs || [];
@@ -117,34 +111,39 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             };
         });
 
-    const selectDate = (date: Date) => {
-        selectedDate = formatDate(date);
+    const changeDate = (current: string, date: Date | "prev" | "next") => {
+        const sd =
+            date === "prev" || date == "next"
+                ? getDate(current, date)
+                : formatDate(date);
 
         const today = formatDate(new Date());
 
         if (typeof window !== "undefined") {
-            if (selectedDate === today) {
+            if (sd === today) {
                 window.history.replaceState(null, "", window.location.pathname);
             } else {
-                window.location.hash = `#${selectedDate}`;
+                window.location.hash = `#${sd}`;
             }
         }
 
         setModelData((v) => {
             const es: Model["entriesMap"] = {
                 ...v.entriesMap,
-                [selectedDate]: v.entriesMap[selectedDate] || [],
+                [sd]: v.entriesMap[sd] || [],
             };
             return {
                 ...v,
                 ...recalc({
                     entriesMap: es,
-                    selectedDate: v.selectedDate,
+                    selectedDate: sd,
                     gaol: v.goal,
                 }),
             };
         });
     };
+
+    const selectDate = (date: Date) => changeDate("", date);
 
     const removeLog = (id: string) => {
         setModelData((v) => {
@@ -153,7 +152,7 @@ export const ModelProvider = (p: { children: ReactNode }) => {
             ).logs.filter((l) => l.id !== id);
             const es: Model["entriesMap"] = {
                 ...v.entriesMap,
-                [selectedDate]: { logs },
+                [v.selectedDate]: { logs },
             };
             return {
                 ...v,
@@ -180,9 +179,9 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         });
         return {
             entriesMap: p.entriesMap,
-            selectedDate,
+            selectedDate: p.selectedDate,
             highlightedDates,
-            totalKCal: totalKCal(p.entriesMap[selectedDate]),
+            totalKCal: totalKCal(p.entriesMap[p.selectedDate]),
         };
     };
 
@@ -220,8 +219,9 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         entriesMap: {},
         highlightedDates: [],
         entriesMapLoader: { type: "not-fetched" },
-        selectedDate,
+        selectedDate: getSelectedDate(),
         selectDate,
+        changeDate,
         totalKCal: 0,
         addLog,
         logs: [],
@@ -284,7 +284,6 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         </modelContext.Provider>
     );
 };
-export const version = "0.0.21 beta";
 export const palette = [
     "#304463",
     "#7D8ABC",
@@ -356,6 +355,11 @@ export const getDaysData = (p: {
         };
     });
 export const toTitle = (date: string) => {
+    const todayDate = new Date();
+    if (formatDate(todayDate) === date) return "Today";
+    todayDate.setDate(todayDate.getDate() - 1);
+    if (formatDate(todayDate) === date) return "Yesterday";
+
     const d = new Date(date);
     return d.toLocaleDateString(undefined, {
         month: "long",
