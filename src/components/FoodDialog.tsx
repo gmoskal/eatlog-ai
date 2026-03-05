@@ -5,39 +5,38 @@ import {
     IonHeader,
     IonSpinner,
     IonTitle,
-} from "@ionic/react";
-import { ExtFoodLog, FoodLog, useFoodLogger } from "../useFoodLogger";
-import { useRecorderDesktop } from "../useRecorder";
-import { Messages } from "../components/Messages";
-import { toTitle, useModel } from "../model";
-import { useEffect, useRef, useState } from "react";
-import { Message } from "../useChatDialog";
-import { micOutline } from "ionicons/icons";
-import { IonIcon } from "@ionic/react";
-import { FoodList } from "./FoodList";
-import { PlusIcon } from "./ExtraButton";
-
+} from "@ionic/react"
+import { ExtFoodLog, FoodLog, useFoodLogger } from "../useFoodLogger"
+import { useRecorderDesktop } from "../useRecorder"
+import { Messages } from "../components/Messages"
+import { toTitle, useModel } from "../model"
+import { useEffect, useRef, useState } from "react"
+import { Message } from "../useChatDialog"
+import { micOutline } from "ionicons/icons"
+import { IonIcon } from "@ionic/react"
+import { FoodList } from "./FoodList"
+import { PlusIcon } from "./ExtraButton"
+import { getFoodLoggerCopies } from "../foodLogger.copies"
 export const FoodDialog = (p: { onDismiss: () => void }) => {
-    const containerRef = useRef<HTMLIonContentElement>(null);
-    const model = useModel();
-    const [last, setLast] = useState<ExtFoodLog | null>(null);
+    const containerRef = useRef<HTMLIonContentElement>(null)
+    const model = useModel()
+    const copies = getFoodLoggerCopies()
+    const [last, setLast] = useState<ExtFoodLog | null>(null)
     const onResolved = (v: ExtFoodLog) => {
-        model.addLog(v);
-        setFoodToast(`${v.name} ${v.emoji} ${v.kcal} kcal`);
-        setLast(v);
-    };
+        model.addLog(v)
+        setFoodToast(`${v.name} ${v.emoji} ${v.kcal} kcal`)
+        setLast(v)
+    }
     const onMsg = (msg: Message<FoodLog>) => {
-        // if (msg.role === "assistant") rec.textToSpeech(msg.content);
-    };
-    const logger = useFoodLogger({ onMsg, onResolved });
-
-    const rec = useRecorderDesktop({ onText: logger.ask });
-    const [recording, setRecording] = useState(false);
-    const [foodToast, setFoodToast] = useState<string>("");
+        // if (msg.role === "assistant") rec.textToSpeech(msg.content)
+    }
+    const logger = useFoodLogger({ onMsg, onResolved })
+    const rec = useRecorderDesktop({ onText: logger.ask })
+    const [recording, setRecording] = useState(false)
+    const [foodToast, setFoodToast] = useState<string>("")
     useEffect(() => {
-        containerRef.current?.scrollToBottom(500);
-    }, [logger.messages.length]);
-
+        containerRef.current?.scrollToBottom(500)
+    }, [logger.messages.length])
     return (
         <>
             <IonHeader
@@ -58,7 +57,7 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                     }}
                 >
                     <IonTitle style={{ fontWeight: "900" }}>
-                        Nowe jedzenie
+                        {copies.ui.newFoodEntryTitle}
                     </IonTitle>
                 </div>
             </IonHeader>
@@ -132,13 +131,13 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                             <div
                                 className={"mic-container"}
                                 onClick={() => {
-                                    if (logger.isLoading) return;
+                                    if (logger.isLoading) return
                                     if (rec.isRecording || recording) {
-                                        rec.stopRecording();
-                                        setRecording(false);
+                                        rec.stopRecording()
+                                        setRecording(false)
                                     } else {
-                                        setRecording(true);
-                                        rec.startRecording();
+                                        setRecording(true)
+                                        rec.startRecording()
                                     }
                                 }}
                                 style={{ marginBottom: 10 }}
@@ -174,5 +173,4 @@ export const FoodDialog = (p: { onDismiss: () => void }) => {
                 </div>
             </IonContent>
         </>
-    );
-};
+    )}

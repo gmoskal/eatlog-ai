@@ -1,14 +1,11 @@
-import { PropsWithChildren } from "react";
-import { useSpring, animated } from "react-spring";
-
+import { PropsWithChildren } from "react"
+import { useSpring, animated } from "react-spring"
 type AnimatedBoxProps = {
-    closeHeightPx: number;
-    openHeightPx: number;
-    isOpen: boolean;
-    animateOpacity?: boolean;
-    bg?: string;
-};
-
+    closeHeightPx: number
+    openHeightPx: number
+    isOpen: boolean
+    animateOpacity?: boolean
+    bg?: string}
 export const AnimatedBox = (p: PropsWithChildren<AnimatedBoxProps>) => {
     const springStyles = useSpring({
         height: p.isOpen ? p.openHeightPx : p.closeHeightPx,
@@ -16,11 +13,10 @@ export const AnimatedBox = (p: PropsWithChildren<AnimatedBoxProps>) => {
 
         opacity: p.animateOpacity ? (p.isOpen ? 1 : 0) : 1,
         config: {
-            tension: 200, // "sztywność" sprężyny
-            friction: 20, // "tarcie" sprężyny
+            tension: 200,
+            friction: 20,
         },
-    });
-
+    })
     return (
         <animated.div
             style={{
@@ -38,5 +34,4 @@ export const AnimatedBox = (p: PropsWithChildren<AnimatedBoxProps>) => {
         >
             {p.children}
         </animated.div>
-    );
-};
+    )}

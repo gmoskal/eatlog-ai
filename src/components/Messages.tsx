@@ -1,14 +1,12 @@
-import React from "react";
-import { Message } from "../useChatDialog";
-import { FoodLog } from "../useFoodLogger";
-import { useTransition, animated } from "@react-spring/web";
-
+import React from "react"
+import { Message } from "../useChatDialog"
+import { FoodLog } from "../useFoodLogger"
+import { useTransition, animated } from "@react-spring/web"
 export const Messages = (p: { data: Array<Message<FoodLog>> }) => {
     const messagesWithKeys = p.data.map((msg, index) => ({
         ...msg,
         _key: index,
-    }));
-
+    }))
     const transitions = useTransition(messagesWithKeys, {
         keys: (item) => item._key,
         from: {
@@ -23,17 +21,13 @@ export const Messages = (p: { data: Array<Message<FoodLog>> }) => {
             opacity: 0,
             transform: "translateY(-15px) scale(0.8)",
         },
-        // Niższe tension i wyższe friction -> dłuższe, łagodniejsze wchodzenie.
-        // mass "dociąża" i dodatkowo spowalnia ruch.
         config: {
             mass: 1,
             tension: 120,
             friction: 16,
         },
-        // Odstęp czasowy między kolejnymi elementami
         trail: 50,
-    });
-
+    })
     return (
         <div
             style={{
@@ -51,14 +45,11 @@ export const Messages = (p: { data: Array<Message<FoodLog>> }) => {
                 </animated.div>
             ))}
         </div>
-    );
-};
-
+    )}
 const Msg = (p: Message<FoodLog>) => {
-    if (p.role === "goal" || p.role === "system") return null;
-
+    if (p.role === "goal" || p.role === "system") return null
     if (p.role === "resolved") {
-        const { emoji, kcal } = p.content;
+        const { emoji, kcal } = p.content
         return (
             <div
                 style={{
@@ -75,8 +66,7 @@ const Msg = (p: Message<FoodLog>) => {
                     {kcal} kcal
                 </h2>
             </div>
-        );
+        )
     }
 
-    return <div>{p.content}</div>;
-};
+    return <div>{p.content}</div>}

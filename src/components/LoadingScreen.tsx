@@ -1,6 +1,5 @@
-import { IonSpinner } from "@ionic/react";
-
-export const LoadingScreen = () => (
+import { IonSpinner } from "@ionic/react"
+export const LoadingScreen = (p: { text?: string }) => (
     <div id="container">
         <div
             style={{
@@ -11,6 +10,7 @@ export const LoadingScreen = () => (
             }}
         >
             <IonSpinner name="dots" style={{ transform: "scale(3)" }} />
+            <p>{p.text}</p>
         </div>
     </div>
-);
+)

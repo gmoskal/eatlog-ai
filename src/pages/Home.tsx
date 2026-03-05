@@ -1,41 +1,34 @@
-import { useState, useRef, useEffect } from "react";
-import { IonButton, IonModal, IonContent, IonPage } from "@ionic/react";
-import { FoodDialog } from "../components/FoodDialog";
-import { useModel } from "../model";
-import { PlusIcon } from "../components/ExtraButton";
-import { FoodList } from "../components/FoodList";
-import { DatePanel } from "../components/DatePanel";
-
+import { useState, useRef, useEffect } from "react"
+import { IonButton, IonModal, IonContent, IonPage } from "@ionic/react"
+import { FoodDialog } from "../components/FoodDialog"
+import { useModel } from "../model"
+import { PlusIcon } from "../components/ExtraButton"
+import { FoodList } from "../components/FoodList"
+import { DatePanel } from "../components/DatePanel"
 export const useHomeVM = () => {
-    const model = useModel();
-    const [panel, setPanel] = useState<"calendar" | "chat" | "none">("none");
-    const [modal, setModal] = useState<"none" | "logger" | "settings">("none");
-
-    return { panel, model, setPanel, modal, setModal };
-};
-
-export type HomeVM = ReturnType<typeof useHomeVM>;
-
+    const model = useModel()
+    const [panel, setPanel] = useState<"calendar" | "chat" | "none">("none")
+    const [modal, setModal] = useState<"none" | "logger" | "settings">("none")
+    return { panel, model, setPanel, modal, setModal }}
+export type HomeVM = ReturnType<typeof useHomeVM>
 function Home() {
-    const vm = useHomeVM();
-    const { model, panel, setPanel, modal, setModal } = vm;
+    const vm = useHomeVM()
+    const { model, panel, setPanel, modal, setModal } = vm
     const swipeProps = useSwipes({
         setDate: (v) => model.changeDate(model.selectedDate, v),
-    });
-    const page = useRef<HTMLIonBadgeElement>(null);
+    })
     const [presentingElement, setPresentingElement] =
-        useState<HTMLElement | null>(null);
-
+        useState<HTMLElement | null>(null)
+    const page = useRef<HTMLIonBadgeElement>(null)
     useEffect(() => {
-        setPresentingElement(page.current);
-    }, []);
-    const closePanel = () => setPanel("none");
-    const closeModal = () => setModal("none");
+        setPresentingElement(page.current)
+    }, [])
+    const closePanel = () => setPanel("none")
+    const closeModal = () => setModal("none")
     const openLogger = () => {
-        setPanel("none");
-        setModal("logger");
-    };
-
+        setPanel("none")
+        setModal("logger")
+    }
     return (
         <>
             <IonPage ref={page}>
@@ -43,12 +36,12 @@ function Home() {
                     style={{ "--ion-background-color": "#000" }}
                     fullscreen
                     onTouchStart={(e) => {
-                        if (modal !== "none") return;
-                        return swipeProps.onTouchStart(e);
+                        if (modal !== "none") return
+                        return swipeProps.onTouchStart(e)
                     }}
                     onTouchEnd={(e) => {
-                        if (modal !== "none") return;
-                        return swipeProps.onTouchEnd(e);
+                        if (modal !== "none") return
+                        return swipeProps.onTouchEnd(e)
                     }}
                 >
                     <div
@@ -110,31 +103,25 @@ function Home() {
                 </IonContent>
             </IonPage>
         </>
-    );
-}
+    )}
 
 const useSwipes = (p: { setDate: (v: "prev" | "next") => void }) => {
-    const touchStartX = useRef<number | null>(null);
-    const touchEndX = useRef<number | null>(null);
-
+    const touchStartX = useRef<number | null>(null)
+    const touchEndX = useRef<number | null>(null)
     const onTouchStart = (e: React.TouchEvent) =>
-        (touchStartX.current = e.touches[0].clientX);
-
+        (touchStartX.current = e.touches[0].clientX)
     const onTouchEnd = (e: React.TouchEvent) => {
-        touchEndX.current = e.changedTouches[0].clientX;
-        if (touchStartX.current === null || touchEndX.current === null) return;
-
-        const diffX = touchEndX.current - touchStartX.current;
-        const threshold = 50;
-
+        touchEndX.current = e.changedTouches[0].clientX
+        if (touchStartX.current === null || touchEndX.current === null) return
+        const diffX = touchEndX.current - touchStartX.current
+        const threshold = 50
         if (Math.abs(diffX) > threshold) {
-            if (diffX > 0) p.setDate("prev");
-            else p.setDate("next");
+            if (diffX > 0) p.setDate("prev")
+            else p.setDate("next")
         }
 
-        touchStartX.current = null;
-        touchEndX.current = null;
-    };
-    return { onTouchStart, onTouchEnd };
-};
-export default Home;
+        touchStartX.current = null
+        touchEndX.current = null
+    }
+    return { onTouchStart, onTouchEnd }}
+export default Home

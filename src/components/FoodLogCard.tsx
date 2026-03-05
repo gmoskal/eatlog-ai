@@ -1,22 +1,22 @@
-import { ExtFoodLog } from "../useFoodLogger";
-import { useState } from "react";
-import { AnimatedBox } from "./AnimatedBox";
-import { IonIcon } from "@ionic/react";
-import { removeCircle, time } from "ionicons/icons";
+import { ExtFoodLog } from "../useFoodLogger"
+import { useState } from "react"
+import { AnimatedBox } from "./AnimatedBox"
+import { IonIcon } from "@ionic/react"
+import { removeCircle, time } from "ionicons/icons"
+import { getFoodLoggerCopies } from "../foodLogger.copies"
 const firstWords = (s: string, cnt = 3) =>
-    s.split(/\s+/).slice(0, cnt).join(" ");
-
+    s.split(/\s+/).slice(0, cnt).join(" ")
 export const FoodLogCard = ({
     data,
     locked,
     ...p
 }: {
-    data: ExtFoodLog;
-    locked: boolean;
-    onRemove: () => void;
-}) => {
-    const [full, setFull] = useState(false);
-    const [removing, setRemoving] = useState(false);
+    data: ExtFoodLog
+    locked: boolean
+    onRemove: () => void}) => {
+    const [full, setFull] = useState(false)
+    const [removing, setRemoving] = useState(false)
+    const copies = getFoodLoggerCopies()
     return (
         <AnimatedBox
             isOpen={full && !locked && !removing}
@@ -97,9 +97,9 @@ export const FoodLogCard = ({
                         <TimeDisplay ts={data.modifiedAt || data.createdAt} />
                         <div
                             onClick={(e) => {
-                                e.stopPropagation();
-                                setRemoving(true);
-                                setTimeout(() => p.onRemove(), 200);
+                                e.stopPropagation()
+                                setRemoving(true)
+                                setTimeout(() => p.onRemove(), 200)
                             }}
                             style={{
                                 display: "flex",
@@ -114,24 +114,19 @@ export const FoodLogCard = ({
                                 icon={removeCircle}
                                 style={{ fontSize: "17px", fontWeight: 900 }}
                             />
-                            <span>usuń</span>
+                            <span>{copies.ui.remove}</span>
                         </div>
                     </div>
                 )}
             </div>
         </AnimatedBox>
-    );
-};
-
+    )}
 export const TimeDisplay = (p: { ts: number }) => {
-    // Pobieramy datę z modifiedAt lub createdAt
-    const dateValue = new Date(p.ts);
-    // Formatowanie godziny – tylko godziny i minuty, np. "14:30"
+    const dateValue = new Date(p.ts)
     const formattedTime = dateValue.toLocaleTimeString("pl-PL", {
         hour: "2-digit",
         minute: "2-digit",
-    });
-
+    })
     return (
         <div
             style={{
@@ -146,9 +141,7 @@ export const TimeDisplay = (p: { ts: number }) => {
             <IonIcon icon={time} style={{ fontSize: "17px" }} />
             <span>{formattedTime}</span>
         </div>
-    );
-};
-
+    )}
 export const Kcal = (p: { v: number }) => (
     <div
         style={{
@@ -170,4 +163,4 @@ export const Kcal = (p: { v: number }) => (
             kcal
         </span>
     </div>
-);
+)

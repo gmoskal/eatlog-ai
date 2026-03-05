@@ -1,25 +1,20 @@
-import { useRef, useState, useEffect } from "react";
-import { useSprings, animated } from "@react-spring/web";
-import { changeOpacity } from "../utils";
-
+import { useRef, useState, useEffect } from "react"
+import { useSprings, animated } from "@react-spring/web"
+import { changeOpacity } from "../utils"
 export type ChartData = {
-    value: number;
-    label: string;
-    color: string;
-    id: string;
-};
-
+    value: number
+    label: string
+    color: string
+    id: string}
 type Props = {
-    data: ChartData[];
-    height: number;
-    expectedValue?: number;
-    showExpectedLine?: boolean;
-    gap?: number; // konfigurowalne odstępy między słupkami (domyślnie 2)
-    selectedId?: string;
-    maxData?: number;
-    onSelect?: (id: string) => void;
-};
-
+    data: ChartData[]
+    height: number
+    expectedValue?: number
+    showExpectedLine?: boolean
+    gap?: number
+    selectedId?: string
+    maxData?: number
+    onSelect?: (id: string) => void}
 export function VerticalBarChart({
     data,
     expectedValue,
@@ -29,29 +24,24 @@ export function VerticalBarChart({
     onSelect,
     ...p
 }: Props) {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [width, setWidth] = useState<number>(200);
-
+    const containerRef = useRef<HTMLDivElement>(null)
+    const [width, setWidth] = useState<number>(200)
     useEffect(() => {
-        if (!containerRef.current) return;
+        if (!containerRef.current) return
         const ro = new ResizeObserver(([entry]) => {
-            setWidth(entry.contentRect.width);
-        });
-        ro.observe(containerRef.current);
-        return () => ro.disconnect();
-    }, []);
-
-    const chartHeight = height || 100;
-    const n = data.length;
-    // Obliczamy szerokość słupka tak, by (n słupków + n-1 odstępów) = szerokość kontenera
-    const barWidth = n > 0 ? (width - gap * (n - 1)) / n : 0;
-
+            setWidth(entry.contentRect.width)
+        })
+        ro.observe(containerRef.current)
+        return () => ro.disconnect()
+    }, [])
+    const chartHeight = height || 100
+    const n = data.length
+    const barWidth = n > 0 ? (width - gap * (n - 1)) / n : 0
     const maxData =
-        p.maxData || data.reduce((max, d) => Math.max(max, d.value), 0);
+        p.maxData || data.reduce((max, d) => Math.max(max, d.value), 0)
     const rawMaxValue =
-        expectedValue != null ? Math.max(maxData, expectedValue) : maxData;
-    const maxValue = rawMaxValue === 0 ? 1 : rawMaxValue; // zabezpieczenie przed dzieleniem przez 0
-
+        expectedValue != null ? Math.max(maxData, expectedValue) : maxData
+    const maxValue = rawMaxValue === 0 ? 1 : rawMaxValue
     const springs = useSprings(
         n,
         data.map((d) => ({
@@ -59,8 +49,8 @@ export function VerticalBarChart({
             to: { animatedValue: (d.value / maxValue) * chartHeight },
             config: { duration: 500 },
         }))
-    );
-    const y1 = chartHeight - ((expectedValue || 0) / maxValue) * chartHeight;
+    )
+    const y1 = chartHeight - ((expectedValue || 0) / maxValue) * chartHeight
     return (
         <div
             ref={containerRef}
@@ -76,7 +66,7 @@ export function VerticalBarChart({
                 preserveAspectRatio="none"
             >
                 {springs.map((spring, i) => {
-                    const x = i * (barWidth + gap);
+                    const x = i * (barWidth + gap)
                     return (
                         <animated.rect
                             key={i}
@@ -91,7 +81,7 @@ export function VerticalBarChart({
                                     : data[i].color
                             }
                         />
-                    );
+                    )
                 })}
                 {p.showExpectedLine && (
                     <>
@@ -110,5 +100,4 @@ export function VerticalBarChart({
                 )}
             </svg>
         </div>
-    );
-}
+    )}
