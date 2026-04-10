@@ -32,3 +32,4 @@ yarn-error.log*
 .env
 .firebase/hosting.*.cache
 .firebase/hosting.ZGlzdA.cache
+firebase-debug.log

@@ -2,6 +2,11 @@
 import { useState } from "react";
 import { Creatable } from "./useFoodLogger";
 import { v4 } from "uuid";
+import {
+    consumeDemoApiQuotaRequest,
+    getDemoQuotaReachedMessage,
+} from "./demoApiQuota";
+import { missingOpenAiApiKeyMessage, openAiApiKey } from "./env";
 
 export type FieldSchema = { type: "string" | "number"; description: string };
 type Casted<T, T2> = { [K in keyof T]: T2 };
@@ -31,8 +36,11 @@ export type Message<T = any> =
     | Goal<T>
     | { role: "resolved"; content: T };
 
-const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
 const fetchCompletions = async (body: string) => {
+    if (!openAiApiKey) {
+        return { errorMessage: missingOpenAiApiKeyMessage };
+    }
+
     try {
         const response = await fetch(
             "https://api.openai.com/v1/chat/completions",
@@ -40,15 +48,23 @@ const fetchCompletions = async (body: string) => {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${apiKey}`,
+                    Authorization: `Bearer ${openAiApiKey}`,
                 },
                 body,
             }
         );
-        return await response.json();
+        const data = await response.json();
+        if (!response.ok) {
+            return {
+                errorMessage:
+                    data?.error?.message ??
+                    `OpenAI request failed with status ${response.status}.`,
+            };
+        }
+        return { data, errorMessage: null };
     } catch (error) {
         console.error("Error sending to OpenAI API:", error);
-        return null;
+        return { errorMessage: "OpenAI request failed. Check your API key." };
     }
 };
 
@@ -96,10 +112,30 @@ export const useChatDialog = <T>(p: {
             function_call: "auto",
         });
 
+        if (!openAiApiKey) {
+            addMsg({
+                role: "assistant",
+                content: missingOpenAiApiKeyMessage,
+            });
+            return;
+        }
+
+        const quotaDecision = consumeDemoApiQuotaRequest();
+        if (!quotaDecision.canRequest) {
+            addMsg({
+                role: "assistant",
+                content: getDemoQuotaReachedMessage(quotaDecision.quota.limit),
+            });
+            return;
+        }
+
         const data = await fetchCompletions(body);
-        if (!data) return;
-        console.log("OpenAI response:", data);
-        const message = data.choices[0].message;
+        if (data.errorMessage) {
+            addMsg({ role: "assistant", content: data.errorMessage });
+            return;
+        }
+        console.log("OpenAI response:", data.data);
+        const message = data.data?.choices?.[0]?.message;
 
         if (message?.function_call?.name === goal.name) {
             try {

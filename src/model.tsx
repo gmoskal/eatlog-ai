@@ -165,6 +165,7 @@ export const ModelProvider = (p: { children: ReactNode }) => {
                 typeof update === "function" ? update(prev) : update
             setTimeout(async () => {
                 if (
+                    !firestore ||
                     newState.user.type !== "fetched" ||
                     !newState.entriesMap[newState.selectedDate]
                 )
@@ -203,7 +204,12 @@ export const ModelProvider = (p: { children: ReactNode }) => {
         setGoal,
     })
     useEffect(() => {
-        onAuthStateChanged(auth, (fbUser: FBUser | null) => {
+        if (!auth) {
+            _setModelData((v) => ({ ...v, user: { type: "not-fetched" } }))
+            return
+        }
+
+        const unsubscribe = onAuthStateChanged(auth, (fbUser: FBUser | null) => {
             _setModelData((v) => ({ ...v, user: { type: "not-fetched" } }))
             if (fbUser && modelData.user.type !== "fetched") {
                 const user: Model["user"] = {
@@ -213,10 +219,11 @@ export const ModelProvider = (p: { children: ReactNode }) => {
                 _setModelData((v) => ({ ...v, user }))
             }
         })
+        return () => unsubscribe()
     }, [])
     useEffect(() => {
         setModelData((m) => ({ ...m, entriesMapLoader: { type: "fetching" } }))
-        if (modelData.user.type !== "fetched") return
+        if (!firestore || modelData.user.type !== "fetched") return
         const entriesCollectionRef = collection(
             firestore,
             "users",

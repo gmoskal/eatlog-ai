@@ -1,3 +1,4 @@
+import { firebaseSetupMessage, firebaseEnabled } from "../env";
 import { loginUser, registerUser } from "../firebase";
 import { PropsWithChildren, useState } from "react";
 
@@ -60,6 +61,27 @@ const Register = (p: PropsWithChildren) => (
 
 export const Auth = () => {
     const [mode, setMode] = useState<AuthMode>("login");
+    if (!firebaseEnabled)
+        return (
+            <div id="container">
+                <div
+                    style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "12px",
+                        maxWidth: 420,
+                    }}
+                >
+                    <h1>Firebase setup required</h1>
+                    <p>
+                        Add the Firebase env vars from the README to your local
+                        <code> .env</code> file before using auth and
+                        persistence.
+                    </p>
+                    <p>{firebaseSetupMessage}</p>
+                </div>
+            </div>
+        );
     if (mode === "login")
         return (
             <div id="container">

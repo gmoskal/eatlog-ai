@@ -1,38 +1,29 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-    apiKey: "your_firebase_api_key",
-    authDomain: "your-project.firebaseapp.com",
-    projectId: "your-project-id",
-    storageBucket: "your-project.firebasestorage.app",
-    messagingSenderId: "your_messaging_sender_id",
-    appId: "your_firebase_app_id",
-    measurementId: "your_measurement_id",
-};
-
-export const app = initializeApp(firebaseConfig);
-export const analytics = getAnalytics(app);
-export const firestore = getFirestore(app);
-import { getAuth } from "firebase/auth";
-export const auth = getAuth(app);
 import {
     createUserWithEmailAndPassword,
+    getAuth,
     signInWithEmailAndPassword,
     User,
 } from "firebase/auth";
+import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
+import { firebaseConfig, firebaseSetupMessage } from "./env";
+
+const getFirebaseUnavailableMessage = () =>
+    firebaseSetupMessage ?? "Firebase is not configured.";
+
+export const app = firebaseConfig ? initializeApp(firebaseConfig) : null;
+export const auth = app ? getAuth(app) : null;
+export const firestore = app ? getFirestore(app) : null;
 
 export const registerUser = async (p: {
     email: string;
     password: string;
 }): Promise<User | null> => {
+    if (!auth) {
+        console.error(getFirebaseUnavailableMessage());
+        return null;
+    }
+
     try {
         const userCredential = await createUserWithEmailAndPassword(
             auth,
@@ -50,13 +41,16 @@ export const loginUser = async (p: {
     email: string;
     password: string;
 }): Promise<User | null> => {
+    if (!auth) {
+        console.error(getFirebaseUnavailableMessage());
+        return null;
+    }
+
     try {
-        const testMode = p.email === "ha";
-        const testEmail = "REDACTED_EMAIL";
         const userCredential = await signInWithEmailAndPassword(
             auth,
-            testMode ? testEmail : p.email,
-            testMode ? `${testEmail}${testEmail}${testEmail}` : p.password
+            p.email,
+            p.password
         );
         return userCredential.user;
     } catch (error) {

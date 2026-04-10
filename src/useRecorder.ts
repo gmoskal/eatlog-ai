@@ -1,6 +1,11 @@
 /* eslint-disable no-async-promise-executor */
 import { useState, useRef, useEffect } from "react";
 import RecordRTC, { StereoAudioRecorder, State } from "recordrtc";
+import {
+    consumeDemoApiQuotaRequest,
+    getDemoQuotaReachedMessage,
+} from "./demoApiQuota";
+import { missingOpenAiApiKeyMessage, openAiApiKey } from "./env";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // import { useState, useRef } from "react";
 
@@ -11,6 +16,17 @@ export const handleSendToOpenAI = async (
     audioBlob: Blob,
     onFinish: (text: string) => void
 ) => {
+    if (!openAiApiKey) {
+        alert(missingOpenAiApiKeyMessage);
+        return;
+    }
+
+    const quotaDecision = consumeDemoApiQuotaRequest();
+    if (!quotaDecision.canRequest) {
+        alert(getDemoQuotaReachedMessage(quotaDecision.quota.limit));
+        return;
+    }
+
     const formData = new FormData();
     formData.append("file", audioBlob, "audio.mp4");
     formData.append("model", "whisper-1");
@@ -22,14 +38,19 @@ export const handleSendToOpenAI = async (
             {
                 method: "POST",
                 headers: {
-                    Authorization: `Bearer ${
-                        import.meta.env.VITE_OPENAI_API_KEY
-                    }`,
+                    Authorization: `Bearer ${openAiApiKey}`,
                 },
                 body: formData,
             }
         );
         const data = await response.json();
+        if (!response.ok) {
+            alert(
+                data?.error?.message ??
+                    `OpenAI request failed with status ${response.status}.`
+            );
+            return;
+        }
         onFinish(data.text);
     } catch (error) {
         console.error("Error sending to OpenAI:", error);
